@@ -5,7 +5,7 @@ The Android app for [Pyo](https://pyo.dev). Kotlin and Jetpack Compose.
 ## Requirements
 
 - JDK 17
-- Android SDK with platform 36 and Build Tools 36.0.0
+- Android SDK with platform 37.1 and Build Tools 36.0.0
 - Gradle 9.9.2, only once, to create the wrapper (see below)
 
 ## Build

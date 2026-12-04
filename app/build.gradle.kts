@@ -6,7 +6,12 @@ plugins {
 
 android {
     namespace = "dev.pyo.app"
-    compileSdk = 36
+    // Compose BOM 2026.11.01 needs Android API 37.1.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         // The Play Store id (decided 2026-12-05). It can't change after the first upload.
