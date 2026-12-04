@@ -1,6 +1,9 @@
 package dev.pyo.app
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import dev.pyo.app.notify.OpenRequests
 import dev.pyo.app.data.Account
 import dev.pyo.app.data.Session
 import dev.pyo.app.data.Vault
@@ -25,9 +29,13 @@ import dev.pyo.app.ui.welcome.WelcomeScreen
 import kotlinx.coroutines.launch
 
 class MainActivity : FragmentActivity() {
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        readOpenRequest(intent)
+        if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         val accounts = (application as PyoApp).accounts
         setContent {
             PyoTheme {
@@ -74,5 +82,14 @@ private fun Root(accounts: dev.pyo.app.data.Accounts) {
                 onAddAccount = { adding = true },
             )
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        readOpenRequest(intent)
+    }
+
+    private fun readOpenRequest(intent: android.content.Intent?) {
+        intent?.getStringExtra(OpenRequests.EXTRA_DEPLOYMENT)?.let { OpenRequests.deployment.value = it }
     }
 }

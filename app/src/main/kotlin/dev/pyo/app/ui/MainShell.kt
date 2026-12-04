@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
+import dev.pyo.app.notify.OpenRequests
 import androidx.navigation.compose.rememberNavController
 import dev.pyo.app.data.Accounts
 import dev.pyo.app.data.Reach
@@ -114,12 +115,22 @@ fun MainShell(session: Session, accounts: Accounts, onAddAccount: () -> Unit) {
                     }
                     snapshot == null -> Loading()
                     snapshot!!.teams.isEmpty() -> Empty("No teams", "This account isn't in any team on ${session.account.label}.")
-                    else -> NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
-                        homeGraph()
-                        projectsGraph()
-                        databasesGraph()
-                        infraGraph()
-                        moreGraph(accounts = accounts, onAddAccount = onAddAccount)
+                    else -> {
+                        NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
+                            homeGraph()
+                            projectsGraph()
+                            databasesGraph()
+                            infraGraph()
+                            moreGraph(accounts = accounts, onAddAccount = onAddAccount)
+                        }
+                        LaunchedEffect(Unit) {
+                            OpenRequests.deployment.collect { id ->
+                                if (id != null) {
+                                    OpenRequests.deployment.value = null
+                                    nav.navigate(Routes.deployment(id))
+                                }
+                            }
+                        }
                     }
                 }
             }
