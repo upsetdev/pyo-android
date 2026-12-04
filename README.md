@@ -38,4 +38,4 @@ Refresh it after each Pyo release.
 
 ## License
 
-Apache-2.0, like Pyo.
+Apache-2.0.
