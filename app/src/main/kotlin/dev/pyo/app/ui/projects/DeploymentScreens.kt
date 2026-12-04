@@ -45,6 +45,12 @@ import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
 import dev.pyo.app.ui.components.ListRow
 import dev.pyo.app.ui.components.LocalNav
+import dev.pyo.app.ui.components.LocalSnackbar
+import dev.pyo.app.ui.components.confirmWithDevice
+import dev.pyo.app.ui.components.fragmentActivity
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import dev.pyo.app.ui.components.LocalSession
 import dev.pyo.app.ui.components.Notice
 import dev.pyo.app.ui.components.Screen
@@ -74,6 +80,9 @@ fun DeploymentScreen(id: String) {
     val nav = LocalNav.current
     val snap = snapshot()
     val actions = rememberActions()
+    val context = LocalContext.current
+    val snackbar = LocalSnackbar.current
+    val scope = rememberCoroutineScope()
     val d = snap.deployment(id)
     if (d == null) {
         Screen(title = "Deployment", onBack = { nav.popBackStack() }) { item { Empty("This deployment isn't there anymore") } }
@@ -190,12 +199,21 @@ fun DeploymentScreen(id: String) {
             confirm = "Roll back",
             onConfirm = {
                 confirm = null
-                actions.run("deploy", buildJsonObject {
-                    put("serviceId", d.serviceId)
-                    put("deploymentId", Session.newId("dpl"))
-                    put("trigger", "rollback")
-                    put("rollbackOf", d.id)
-                }, "Rolling back")
+                val activity = context.fragmentActivity()
+                if (activity == null) scope.launch { snackbar.showSnackbar("This screen can't ask for your fingerprint. Try again.") }
+                else confirmWithDevice(
+                    activity,
+                    "Roll back ${service?.name.orEmpty()}",
+                    onOk = {
+                        actions.run("deploy", buildJsonObject {
+                            put("serviceId", d.serviceId)
+                            put("deploymentId", Session.newId("dpl"))
+                            put("trigger", "rollback")
+                            put("rollbackOf", d.id)
+                        }, "Rolling back")
+                    },
+                    onError = { scope.launch { snackbar.showSnackbar(it) } },
+                )
             },
             onDismiss = { confirm = null },
         )
