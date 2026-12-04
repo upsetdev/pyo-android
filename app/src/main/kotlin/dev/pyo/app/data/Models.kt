@@ -156,7 +156,12 @@ data class Server(
     val schedulable: Boolean = true,
     val maintenance: Boolean = false,
     val arch: String = "",
+    val tags: List<String> = emptyList(),
+    val removal: ServerRemoval? = null,
 )
+
+@Serializable
+data class ServerRemoval(val state: String = "", val message: String? = null)
 
 @Serializable
 data class Actor(val name: String = "", val kind: String = "user")
