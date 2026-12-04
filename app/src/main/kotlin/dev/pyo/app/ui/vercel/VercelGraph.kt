@@ -44,16 +44,18 @@ import kotlinx.coroutines.launch
 
 // Vercel, read only: projects and their recent deployments. The token is
 // kept on this phone and sent only to api.vercel.com. Pyo never sees it.
-// Redeploy, rollback and "Move to Pyo" aren't here yet.
+// Move to Pyo is in MoveToPyo.kt.
 
 object VercelRoutes {
     const val HOME = "vercel"
+    const val MOVE = "vercel/move"
     const val PROJECT = "vercel/project/{id}/{name}"
     fun project(id: String, name: String) = "vercel/project/${enc(id)}/${enc(name)}"
 }
 
 fun NavGraphBuilder.vercelGraph() {
     composable(VercelRoutes.HOME) { VercelScreen() }
+    composable(VercelRoutes.MOVE) { MoveToPyoScreen() }
     composable(VercelRoutes.PROJECT) {
         VercelProjectScreen(
             id = it.arguments?.getString("id").orEmpty(),
@@ -80,6 +82,17 @@ private fun VercelScreen() {
             Saved.Loading -> item { Loading() }
             Saved.None -> item { ConnectSection(store) }
             is Saved.Set -> {
+                item {
+                    Section("Move to Pyo") {
+                        ListRow(
+                            title = "Import Vercel projects into Pyo",
+                            subtitle = "Pick projects, services and databases. Vercel stays as it is.",
+                            chevron = true,
+                            divider = false,
+                            onClick = { nav.navigate(VercelRoutes.MOVE) },
+                        )
+                    }
+                }
                 item { ProjectsSection(s.token) }
                 item { DisconnectButton(store) }
             }

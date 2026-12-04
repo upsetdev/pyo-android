@@ -24,8 +24,11 @@ The Android app for [Pyo](https://pyo.dev). Kotlin and Jetpack Compose.
 - Members and teams: invite, change roles, remove, create and rename teams.
 - Failed deploys: a background check runs about every 15 minutes and posts a
   notification for each new failure. Tapping it opens the deployment.
-- Vercel, read only: projects and recent deployments. The token stays on the
-  phone and is sent only to Vercel.
+- Vercel, read only: projects and recent deployments. The token is stored on
+  the phone and sent to Vercel.
+- Move to Pyo: imports Vercel projects into Pyo. After you confirm, the app
+  sends the Vercel token to your Pyo for that import. Pyo keeps it in memory
+  and doesn't store it. Owners and admins only.
 
 Limits:
 
