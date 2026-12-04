@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.People
@@ -30,6 +31,8 @@ import dev.pyo.app.ui.components.Section
 import dev.pyo.app.ui.components.TeamSwitcher
 import dev.pyo.app.ui.components.snapshot
 import dev.pyo.app.ui.theme.PyoColors
+import dev.pyo.app.ui.vercel.VercelRoutes
+import dev.pyo.app.ui.vercel.vercelGraph
 import kotlinx.coroutines.launch
 
 // The More tab: team, account and installation pages (members, settings,
@@ -46,6 +49,9 @@ val moreSections: List<Pair<String, List<MoreEntry>>> = listOf(
         MoreEntry("Teams", Icons.Outlined.Groups, MoreRoutes.TEAMS),
         MoreEntry("Activity", Icons.Outlined.History, Routes.ACTIVITY),
     ),
+    "Other platforms" to listOf(
+        MoreEntry("Vercel", Icons.Outlined.Cloud, VercelRoutes.HOME),
+    ),
 )
 
 fun NavGraphBuilder.moreGraph(accounts: Accounts, onAddAccount: () -> Unit) {
@@ -56,6 +62,7 @@ fun NavGraphBuilder.moreGraph(accounts: Accounts, onAddAccount: () -> Unit) {
 /** The More tab's own screens. */
 fun NavGraphBuilder.morePages() {
     teamPages()
+    vercelGraph()
 }
 
 @Composable
