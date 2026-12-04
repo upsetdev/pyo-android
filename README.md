@@ -10,7 +10,8 @@ The Android app for [Pyo](https://pyo.dev). Kotlin and Jetpack Compose.
 
 ## Build
 
-The repo doesn't have the Gradle wrapper yet. Create it once with Gradle 9.9.2:
+The repo doesn't have the Gradle wrapper yet. CI creates it from the pinned
+Gradle on each build. To build locally, create it once with Gradle 9.9.2:
 
 ```sh
 gradle wrapper --gradle-version 9.9.2 \
@@ -24,8 +25,17 @@ Then:
 ./gradlew installDebug       # install on a connected phone or emulator
 ```
 
+## CI
+
+`.github/workflows/build.yml` builds the debug app on every push and pull
+request. Download it from the run's `pyo-debug-apk` artifact.
+
 ## API spec
 
 `api/pyo.json` is a copy of Pyo's OpenAPI spec from
 `pyo-docs/openapi/pyo.json` (Pyo 0.53.0). The API client is generated from it.
 Refresh it after each Pyo release.
+
+## License
+
+Apache-2.0, like Pyo.

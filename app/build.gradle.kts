@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "dev.pyo.android"
+    namespace = "dev.pyo.app"
     compileSdk = 36
 
     defaultConfig {
-        // The Play Store id. It can't change after the first upload.
-        applicationId = "dev.pyo.android"
+        // The Play Store id (decided 2026-12-05). It can't change after the first upload.
+        applicationId = "dev.pyo.app"
         minSdk = 28
         targetSdk = 36
         versionCode = 1

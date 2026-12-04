@@ -1,4 +1,4 @@
-package dev.pyo.android
+package dev.pyo.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.pyo.android.ui.theme.PyoTheme
+import dev.pyo.app.ui.theme.PyoTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
