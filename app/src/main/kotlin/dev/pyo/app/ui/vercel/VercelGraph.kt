@@ -71,7 +71,8 @@ private sealed interface Saved {
 @Composable
 private fun VercelScreen() {
     val nav = LocalNav.current
-    val store = remember { VercelStore(LocalContext.current.applicationContext) }
+    val context = LocalContext.current
+    val store = remember { VercelStore(context.applicationContext) }
     val saved by store.token.map { if (it == null) Saved.None else Saved.Set(it) }.collectAsState(initial = Saved.Loading)
 
     Screen(title = "Vercel", subtitle = "Read only", onBack = { nav.popBackStack() }) {
@@ -164,7 +165,8 @@ private fun DisconnectButton(store: VercelStore) {
 private fun VercelProjectScreen(id: String, name: String) {
     val nav = LocalNav.current
     val uri = LocalUriHandler.current
-    val store = remember { VercelStore(LocalContext.current.applicationContext) }
+    val context = LocalContext.current
+    val store = remember { VercelStore(context.applicationContext) }
     val loaded: Remote<List<dev.pyo.app.data.VercelDeployment>> = rememberRemote(id) {
         val token = store.current() ?: throw PyoException("Connect Vercel first.")
         VercelApi(token).deployments(id)
