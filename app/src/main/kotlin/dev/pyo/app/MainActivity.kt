@@ -4,51 +4,75 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import dev.pyo.app.data.Account
+import dev.pyo.app.data.Session
+import dev.pyo.app.data.Vault
+import dev.pyo.app.ui.MainShell
+import dev.pyo.app.ui.theme.PyoColors
 import dev.pyo.app.ui.theme.PyoTheme
+import dev.pyo.app.ui.welcome.WelcomeScreen
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val accounts = (application as PyoApp).accounts
         setContent {
             PyoTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { padding ->
-                    Home(Modifier.padding(padding))
+                Box(Modifier.fillMaxSize().background(PyoColors.Background)) {
+                    Root(accounts)
                 }
             }
         }
     }
 }
 
-// Placeholder until sign-in lands.
-@Composable
-fun Home(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text("Pyo", style = MaterialTheme.typography.headlineLarge)
-        Text(
-            "Connect a Pyo to see your projects.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+/** Until the saved accounts are read, nothing is drawn, so the welcome page never flashes. */
+private object Unread
 
-@Preview
 @Composable
-private fun HomePreview() {
-    PyoTheme { Home() }
+private fun Root(accounts: dev.pyo.app.data.Accounts) {
+    val scope = rememberCoroutineScope()
+    val current by accounts.current.collectAsState(initial = Unread)
+    var adding by remember { mutableStateOf(false) }
+
+    val signedIn: suspend (Account) -> Unit = { a ->
+        accounts.add(a)
+        adding = false
+    }
+
+    when (val a = current) {
+        Unread -> Unit
+        null -> WelcomeScreen(onSignedIn = signedIn)
+        is Account -> {
+            if (adding) {
+                WelcomeScreen(onSignedIn = signedIn, onCancel = { adding = false })
+                return
+            }
+            val token = remember(a.id) { Vault.open(a.sealedKey) }
+            if (token == null) {
+                // The phone's key store lost the key (a restore to a new phone): sign in again.
+                scope.launch { accounts.remove(a.id) }
+                return
+            }
+            val session = remember(a.id) { Session(a, token, accounts) }
+            MainShell(
+                session = session,
+                accounts = accounts,
+                onAddAccount = { adding = true },
+            )
+        }
+    }
 }

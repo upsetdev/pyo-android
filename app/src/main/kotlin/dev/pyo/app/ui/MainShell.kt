@@ -1,0 +1,166 @@
+package dev.pyo.app.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.rememberNavController
+import dev.pyo.app.data.Accounts
+import dev.pyo.app.data.Reach
+import dev.pyo.app.data.Session
+import dev.pyo.app.ui.components.Empty
+import dev.pyo.app.ui.components.LocalNav
+import dev.pyo.app.ui.components.LocalSession
+import dev.pyo.app.ui.components.LocalSnackbar
+import dev.pyo.app.ui.components.Loading
+import dev.pyo.app.ui.components.Notice
+import dev.pyo.app.ui.databases.databasesGraph
+import dev.pyo.app.ui.home.homeGraph
+import dev.pyo.app.ui.infra.infraGraph
+import dev.pyo.app.ui.more.moreGraph
+import dev.pyo.app.ui.projects.projectsGraph
+import dev.pyo.app.ui.theme.PyoColors
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** The bottom menu's tabs. Each is the start of its own back stack. */
+enum class Tab(val route: String, val label: String, val icon: ImageVector) {
+    Home(Routes.HOME, "Home", Icons.Outlined.Home),
+    Projects(Routes.PROJECTS, "Projects", Icons.Outlined.Folder),
+    Databases(Routes.DATABASES, "Databases", Icons.Outlined.Storage),
+    Infra(Routes.INFRA, "Servers", Icons.Outlined.Dns),
+    More(Routes.MORE, "More", Icons.Outlined.Menu),
+}
+
+/** How often the snapshot refreshes while the app is open. */
+private const val POLL_MS = 5_000L
+
+@Composable
+fun MainShell(session: Session, accounts: Accounts, onAddAccount: () -> Unit) {
+    val nav = rememberNavController()
+    val snackbar = remember { SnackbarHostState() }
+    val snapshot by session.snapshot.collectAsState()
+    val reach by session.reach.collectAsState()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scope = rememberCoroutineScope()
+    var tab by rememberSaveable { mutableStateOf(Tab.Home) }
+
+    // Refresh while the app is on screen, stop in the background.
+    LaunchedEffect(session) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                session.refresh()
+                delay(POLL_MS)
+            }
+        }
+    }
+
+    CompositionLocalProvider(
+        LocalSession provides session,
+        LocalNav provides nav,
+        LocalSnackbar provides snackbar,
+    ) {
+        Scaffold(
+            containerColor = PyoColors.Background,
+            snackbarHost = { SnackbarHost(snackbar) },
+            bottomBar = { BottomMenu(nav, tab) { tab = it } },
+            contentWindowInsets = WindowInsets(0),
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                val r = reach
+                when {
+                    r is Reach.SignedOut -> Box(Modifier.fillMaxSize()) {
+                        Empty("Your sign-in has ended", "The key for ${session.account.label} was revoked or expired.")
+                        Button(
+                            onClick = { scope.launch { accounts.remove(session.account.id) } },
+                            modifier = Modifier.padding(24.dp),
+                        ) { Text("Sign in again") }
+                    }
+                    snapshot == null && r is Reach.Unreachable -> Box(Modifier.fillMaxSize().padding(16.dp)) {
+                        Notice(r.message)
+                    }
+                    snapshot == null -> Loading()
+                    snapshot!!.teams.isEmpty() -> Empty("No teams", "This account isn't in any team on ${session.account.label}.")
+                    else -> NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
+                        homeGraph()
+                        projectsGraph()
+                        databasesGraph()
+                        infraGraph()
+                        moreGraph(accounts = accounts, onAddAccount = onAddAccount)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The bottom menu. A screen opened from a tab stays in that tab's stack,
+ * so a service opened from Home keeps Home selected. Tapping the open tab
+ * goes back to its first screen.
+ */
+@Composable
+private fun BottomMenu(nav: androidx.navigation.NavHostController, current: Tab, onSelect: (Tab) -> Unit) {
+    NavigationBar(containerColor = PyoColors.Card, tonalElevation = 0.dp) {
+        Tab.entries.forEach { tab ->
+            val selected = tab == current
+            NavigationBarItem(
+                selected = selected,
+                onClick = {
+                    if (selected) {
+                        nav.popBackStack(tab.route, inclusive = false)
+                    } else {
+                        onSelect(tab)
+                        nav.navigate(tab.route) {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                },
+                icon = { Icon(tab.icon, contentDescription = null) },
+                label = { Text(tab.label) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = PyoColors.Text,
+                    selectedTextColor = PyoColors.Text,
+                    indicatorColor = PyoColors.CardRaised,
+                    unselectedIconColor = PyoColors.Faint,
+                    unselectedTextColor = PyoColors.Faint,
+                ),
+            )
+        }
+    }
+}
