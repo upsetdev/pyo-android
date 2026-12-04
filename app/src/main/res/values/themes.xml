@@ -1,0 +1,6 @@
+<resources>
+    <!-- Only the window behind Compose. Colors live in ui/theme/Theme.kt. -->
+    <style name="Theme.Pyo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
