@@ -1,6 +1,7 @@
 package dev.pyo.app.ui.databases
 
 import dev.pyo.app.data.Snapshot
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
@@ -120,7 +121,7 @@ data class Db(
     val extensions: List<DbExtensionState>? = null,
     val setup: DbSetup? = null,
     val restoredFrom: DbRestoredFrom? = null,
-    val import: DbImport? = null,
+    @SerialName("import") val importState: DbImport? = null,
     val members: List<DbMember> = emptyList(),
     val connections: List<DbConnection> = emptyList(),
     val username: String = "",
@@ -217,9 +218,12 @@ data class Images(val images: List<ImageRepo> = emptyList())
 @Serializable
 data class RegistryRepo(
     val repository: String = "",
+    val tailnetRepository: String? = null,
     val kind: String = "",
-    val tags: List<String> = emptyList(),
+    val serviceId: String? = null,
+    val tags: Int = 0,
     val bytes: Long? = null,
+    val lastPushAt: Long? = null,
 )
 
 @Serializable

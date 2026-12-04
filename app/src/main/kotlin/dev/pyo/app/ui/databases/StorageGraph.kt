@@ -93,8 +93,12 @@ private fun TeamBackupsScreen() {
     Screen(title = "Backups", onBack = { nav.popBackStack() }) {
         item {
             Section("This team's backups") {
-                Field("Destination", settings?.str("destination") ?: if (settings != null) "Pyo's server" else "Not set up")
-                Field("Repository", settings?.str("repository") ?: (tb?.databases?.size?.let { plural(it, "database") } ?: "None"))
+                Field("Destination", when (settings?.str("destination")) {
+                    "s3" -> settings?.str("bucket")?.takeIf { it.isNotBlank() }?.let { "S3 · $it" } ?: "S3 bucket"
+                    null -> if (settings != null) "Pyo's server" else "Not set up"
+                    else -> "Pyo's server"
+                })
+                Field("Databases", tb?.databases?.size?.let { plural(it, "database") } ?: "None")
                 Field("Schedule", settings?.let { if (it.bool("enabled") == true) "${humanize(it.str("schedule") ?: "daily")} at ${it.long("hour") ?: 3}:00 UTC" else "Off" } ?: "Off")
                 Field("Kept", settings?.long("keep")?.let { "$it backups" } ?: "Not set", divider = false)
             }
@@ -220,7 +224,7 @@ private fun BackupSettingsDialog(
     var schedule by remember { mutableStateOf(settings?.str("schedule") ?: "daily") }
     var hour by remember { mutableStateOf((settings?.long("hour") ?: 3).toString()) }
     var keep by remember { mutableStateOf((settings?.long("keep") ?: 7).toString()) }
-    var destination by remember { mutableStateOf(settings?.str("destination") ?: "") }
+    var destination by remember { mutableStateOf(if (settings?.str("destination") == "s3") "s3" else "local") }
     var endpoint by remember { mutableStateOf(settings?.str("endpoint") ?: "") }
     var region by remember { mutableStateOf(settings?.str("region") ?: "") }
     var bucket by remember { mutableStateOf(settings?.str("bucket") ?: "") }
@@ -228,6 +232,8 @@ private fun BackupSettingsDialog(
     var accessKey by remember { mutableStateOf(settings?.str("accessKey") ?: "") }
     var secretKey by remember { mutableStateOf("") }
     var pickingSchedule by remember { mutableStateOf(false) }
+    var pickingDestination by remember { mutableStateOf(false) }
+    val s3 = destination == "s3"
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -244,24 +250,36 @@ private fun BackupSettingsDialog(
                 }
                 DbField("Hour (UTC)", hour, { if (it.all(Char::isDigit)) hour = it }, numeric = true)
                 DbField("Keep", keep, { if (it.all(Char::isDigit)) keep = it }, numeric = true)
-                DbField("S3 endpoint (optional)", endpoint, { endpoint = it }, placeholder = "https://s3.example.com")
-                DbField("Region", region, { region = it }, placeholder = "us-east-1")
-                DbField("Bucket", bucket, { bucket = it }, placeholder = "backups")
-                DbField("Prefix", prefix, { prefix = it }, placeholder = "team")
-                DbField("Access key", accessKey, { accessKey = it })
-                DbField("Secret key", secretKey, { secretKey = it }, secret = true)
-                Text(
-                    "Leave the S3 fields empty to keep backups on the team's cluster.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = PyoColors.Muted,
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (s3) "S3-compatible bucket" else "Pyo's server", modifier = Modifier.weight(1f))
+                    TextButton(onClick = { pickingDestination = true }) { Text("Change") }
+                }
+                if (s3) {
+                    DbField("S3 endpoint", endpoint, { endpoint = it }, placeholder = "https://s3.example.com")
+                    DbField("Region", region, { region = it }, placeholder = "us-east-1")
+                    DbField("Bucket", bucket, { bucket = it }, placeholder = "backups")
+                    DbField("Prefix", prefix, { prefix = it }, placeholder = "team")
+                    DbField("Access key", accessKey, { accessKey = it })
+                    DbField("Secret key", secretKey, { secretKey = it }, secret = true)
+                    Text(
+                        "A blank secret key keeps the one already saved.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PyoColors.Muted,
+                    )
+                } else {
+                    Text(
+                        "Backups stay on the team's cluster.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PyoColors.Muted,
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 onSave(buildJsonObject {
                     put("teamId", team)
-                    if (destination.isBlank()) put("destination", JsonNull) else put("destination", destination)
+                    if (s3) put("destination", "s3")
                     put("enabled", enabled)
                     put("schedule", schedule)
                     put("hour", hour.toIntOrNull() ?: 3)
@@ -284,6 +302,16 @@ private fun BackupSettingsDialog(
         selected = schedule,
         onPick = { schedule = it; pickingSchedule = false },
         onDismiss = { pickingSchedule = false },
+    )
+    if (pickingDestination) ChoiceDialog(
+        title = "Where backups go",
+        options = listOf(
+            "local" to "Pyo's server",
+            "s3" to "S3-compatible bucket",
+        ),
+        selected = destination,
+        onPick = { destination = it; pickingDestination = false },
+        onDismiss = { pickingDestination = false },
     )
 }
 
@@ -387,7 +415,6 @@ private fun VolumesScreen() {
     if (adding) AddVolumeDialog(
         services = snap.services.filter { snap.project(it.projectId)?.teamId == team },
         projects = snap.projects.associate { it.id to it.name },
-        team = team,
         onDismiss = { adding = false },
     ) { fields ->
         adding = false
@@ -399,7 +426,6 @@ private fun VolumesScreen() {
 private fun AddVolumeDialog(
     services: List<dev.pyo.app.data.Service>,
     projects: Map<String, String>,
-    team: String,
     onDismiss: () -> Unit,
     onAdd: (JsonObject) -> Unit,
 ) {
@@ -435,7 +461,6 @@ private fun AddVolumeDialog(
                 onClick = {
                     onAdd(buildJsonObject {
                         put("id", Session.newId("vol"))
-                        put("teamId", team)
                         put("serviceId", serviceId)
                         put("name", name)
                         put("mountPath", mountPath)
@@ -609,7 +634,8 @@ private fun ImagesScreen() {
         if (images.isNotEmpty()) item {
             Section("Images") {
                 images.forEachIndexed { i, img ->
-                    val tags = img.versions.mapNotNull { it.str("tag") ?: it.str("revision") }.take(3)
+                    val labels = img.versions.mapNotNull { it.str("label") }.take(3)
+                    val live = img.versions.count { it.bool("live") == true }
                     ListRow(
                         title = img.repository,
                         subtitle = listOfNotNull(
@@ -620,7 +646,8 @@ private fun ImagesScreen() {
                                 else -> null
                             },
                             plural(img.versions.size, "version"),
-                            tags.takeIf { it.isNotEmpty() }?.joinToString(", "),
+                            live.takeIf { it > 0 }?.let { "$it live" },
+                            labels.takeIf { it.isNotEmpty() }?.joinToString(", "),
                         ).joinToString(" · "),
                         icon = Icons.Outlined.Image,
                         divider = i < images.lastIndex,
@@ -681,7 +708,7 @@ private fun RegistryScreen() {
                             title = r.repository,
                             subtitle = listOfNotNull(
                                 humanize(r.kind),
-                                r.tags.take(3).joinToString(", ").ifBlank { null },
+                                plural(r.tags, "tag"),
                                 r.bytes?.let { bytes(it) },
                             ).joinToString(" · "),
                             icon = Icons.Outlined.Dns,
@@ -768,7 +795,7 @@ private fun RegistryScreen() {
         creating = false
         actions.call {
             val res = api.op("createRegistryToken", buildJsonObject {
-                put("id", Session.newId("rgt"))
+                put("id", Session.newId("rtk"))
                 put("teamId", team)
                 put("name", name)
                 put("scope", scope)
@@ -831,8 +858,9 @@ private fun RegistryLoginDialog(onDismiss: () -> Unit, onSave: (host: String, us
 private fun RegistryTokenDialog(onDismiss: () -> Unit, onCreate: (name: String, scope: String, days: Int?) -> Unit) {
     var name by remember { mutableStateOf("") }
     var scope by remember { mutableStateOf("push") }
-    var days by remember { mutableStateOf("90") }
+    var expiry by remember { mutableStateOf("90") }
     var pickingScope by remember { mutableStateOf(false) }
+    var pickingExpiry by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("New registry token") },
@@ -843,12 +871,15 @@ private fun RegistryTokenDialog(onDismiss: () -> Unit, onCreate: (name: String, 
                     Text("Can ${scope.lowercase()}", modifier = Modifier.weight(1f))
                     TextButton(onClick = { pickingScope = true }) { Text("Change") }
                 }
-                DbField("Expires in days", days, { if (it.all(Char::isDigit) || it.isBlank()) days = it }, numeric = true)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (expiry == "never") "Never expires" else "Expires in $expiry days", modifier = Modifier.weight(1f))
+                    TextButton(onClick = { pickingExpiry = true }) { Text("Change") }
+                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onCreate(name.trim(), scope, days.toIntOrNull()) },
+                onClick = { onCreate(name.trim(), scope, expiry.toIntOrNull()) },
                 enabled = name.isNotBlank(),
             ) { Text("Create") }
         },
@@ -861,6 +892,13 @@ private fun RegistryTokenDialog(onDismiss: () -> Unit, onCreate: (name: String, 
         selected = scope,
         onPick = { scope = it; pickingScope = false },
         onDismiss = { pickingScope = false },
+    )
+    if (pickingExpiry) ChoiceDialog(
+        title = "Token expiry",
+        options = listOf("30" to "30 days", "90" to "90 days", "never" to "Never expires"),
+        selected = expiry,
+        onPick = { expiry = it; pickingExpiry = false },
+        onDismiss = { pickingExpiry = false },
     )
 }
 

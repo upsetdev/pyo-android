@@ -82,7 +82,7 @@ object DatabaseRoutes {
     fun settings(id: String) = "database/${enc(id)}/settings"
 
     const val IMPORT = "databases/import/{engine}"
-    fun import(engine: String) = "databases/import/${enc(engine)}"
+    fun importInto(engine: String) = "databases/import/${enc(engine)}"
 
     const val TEAM_BACKUPS = "databases/backups"
     const val VOLUMES = "databases/volumes"

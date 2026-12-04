@@ -4,7 +4,6 @@ import dev.pyo.app.data.PyoJson
 import dev.pyo.app.ui.databases.Db
 import dev.pyo.app.ui.databases.DbLogs
 import dev.pyo.app.ui.databases.DbStatus
-import dev.pyo.app.ui.databases.DbEndpoints
 import dev.pyo.app.ui.databases.Registry
 import dev.pyo.app.ui.databases.TeamBackups
 import dev.pyo.app.ui.databases.Volume
@@ -106,7 +105,7 @@ class DatabasesTest {
     @Test
     fun registryAndLogsDecode() {
         val registry = PyoJson.decodeFromString<Registry>(
-            """{"address":"registry.example.com","reachable":true,"usedBytes":2048,"repositories":[{"repository":"team/app","kind":"built","tags":["v1"],"bytes":1024}],"tokens":[{"id":"rgt_1","name":"ci"}]}""",
+            """{"address":"registry.example.com","reachable":true,"usedBytes":2048,"repositories":[{"repository":"team/app","kind":"built","tags":3,"bytes":1024}],"tokens":[{"id":"rgt_1","name":"ci"}]}""",
         )
         assertEquals(1, registry.repositories.size)
         assertEquals("ci", registry.tokens.first().name)
@@ -120,6 +119,6 @@ class DatabasesTest {
     @Test
     fun endpointsAreOptional() {
         val status = PyoJson.decodeFromString<DbStatus>("""{"phase":"Creating"}""")
-        assertEquals(DbEndpoints(), status.endpoints)
+        assertNull(status.endpoints)
     }
 }

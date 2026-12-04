@@ -259,7 +259,7 @@ private fun NewDatabaseScreen(engineArg: String) {
                     icon = Icons.Outlined.Backup,
                     chevron = true,
                     divider = false,
-                    onClick = { nav.navigate(DatabaseRoutes.import(engine)) },
+                    onClick = { nav.navigate(DatabaseRoutes.importInto(engine)) },
                 )
             }
         }
@@ -378,7 +378,7 @@ private fun DatabaseScreen(id: String) {
         }
         d.setup?.let { setup -> item { Notice("Setting up on this cluster: ${humanize(setup.state).lowercase()}. ${setup.message}", PyoColors.Amber) } }
         if (d.state == "deleting") item { Notice("This database is being deleted.", PyoColors.Amber) }
-        d.import?.let { imp ->
+        d.importState?.let { imp ->
             if (imp.state != "succeeded") item {
                 Notice(
                     if (imp.state == "failed") "Import failed: ${imp.message}" else "Import ${humanize(imp.state).lowercase()}: ${humanize(imp.phase).lowercase()}.",
@@ -392,7 +392,8 @@ private fun DatabaseScreen(id: String) {
                 Field("Size", "${humanize(d.size)} · ${d.cpu} · ${d.memory}")
                 Field("Storage", "${d.storageGi} GB")
                 Field("Instances", if (d.instances > 1) plural(d.instances, "instance") else "Single server")
-                if (d.readReplicas != null) Field("Read replicas", "${d.readReplicas.ready} of ${d.readReplicas.instances} ready")
+                val rr = d.readReplicas
+                if (rr != null) Field("Read replicas", "${rr.ready} of ${rr.instances} ready")
                 Field("Cluster", cluster?.name ?: "Unknown")
                 Field("Created", dateTime(d.createdAt), divider = false)
             }
@@ -431,7 +432,7 @@ private fun DatabaseScreen(id: String) {
                 d.status.backup?.lastSuccessfulBackup?.let { Field("Last good backup", it, divider = false) }
             }
         }
-        if (admin && d.engine != "valkey" && d.import == null) item {
+        if (admin && d.engine != "valkey" && d.importState == null) item {
             Section {
                 ListRow(
                     title = "Import into another database",
@@ -439,7 +440,7 @@ private fun DatabaseScreen(id: String) {
                     icon = Icons.Outlined.Backup,
                     chevron = true,
                     divider = false,
-                    onClick = { nav.navigate(DatabaseRoutes.import(d.engine)) },
+                    onClick = { nav.navigate(DatabaseRoutes.importInto(d.engine)) },
                 )
             }
         }
@@ -460,7 +461,6 @@ private fun DatabaseScreen(id: String) {
                             title = e.name,
                             subtitle = if (e.message.isNotBlank()) e.message else humanize(e.state),
                             leading = { StatusDot(if (e.state == "enabled") "running" else "pending") },
-                            trailing = { if (e.restart) Tag("Restarts") },
                             divider = i < exts.lastIndex,
                             onClick = { uri.openUri("https://pyo.dev/docs/databases/extensions/") },
                         )
@@ -478,7 +478,6 @@ private fun ConnectScreen(id: String) {
     val nav = LocalNav.current
     val snap = snapshot()
     val actions = rememberActions()
-    val session = LocalSession.current
     val d = snap.database(id)
     if (d == null) {
         Screen(title = "Connect", onBack = { nav.popBackStack() }) { item { Empty("This database isn't there anymore") } }
@@ -989,42 +988,42 @@ private fun AnalyticsScreen(id: String) {
                         )
                     }
                 }
-                item {
-                    Section("Connections") {
-                        Field("Primary", (connections?.long("primary") ?: 0).toString())
-                        Field("Replicas", (connections?.long("replicas") ?: 0).toString())
-                        Field("Limit", (connections?.long("limit") ?: 0).toString())
-                        val poolerActive = connections?.long("poolerActive")
-                        if (poolerActive != null) Field("Pooler active", poolerActive.toString())
-                        val poolerWaiting = connections?.long("poolerWaiting")
-                        if (poolerWaiting != null) Field("Pooler waiting", poolerWaiting.toString(), divider = false)
-                    }
+            }
+            item {
+                Section("Connections") {
+                    Field("Primary", (connections?.long("primary") ?: 0).toString())
+                    Field("Replicas", (connections?.long("replicas") ?: 0).toString())
+                    Field("Limit", (connections?.long("limit") ?: 0).toString())
+                    val poolerActive = connections?.long("poolerActive")
+                    if (poolerActive != null) Field("Pooler active", poolerActive.toString())
+                    val poolerWaiting = connections?.long("poolerWaiting")
+                    if (poolerWaiting != null) Field("Pooler waiting", poolerWaiting.toString(), divider = false)
                 }
-                item {
-                    Section("History") {
-                        if (perSecond.orEmpty().count { it != null } > 1) Sparkline(perSecond.orEmpty(), Modifier.padding(12.dp), PyoColors.Blue)
-                        else Text("Not enough samples yet.", style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted, modifier = Modifier.padding(16.dp))
-                    }
+            }
+            item {
+                Section("History") {
+                    if (perSecond.orEmpty().count { it != null } > 1) Sparkline(perSecond.orEmpty(), Modifier.padding(12.dp), PyoColors.Blue)
+                    else Text("Not enough samples yet.", style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted, modifier = Modifier.padding(16.dp))
                 }
-                val ratio = a.cacheHitRatio.takeIf { it.isNotEmpty() } ?: a.keyHitRatio
-                if (ratio.count { it != null } > 1) item {
-                    Section("Cache") {
-                        Metric(
-                            if (d.engine == "valkey") "Key hit ratio" else "Cache hit ratio",
-                            "%.1f%%".format((ratio.lastOrNull { it != null } ?: 0.0) * 100),
-                            ratio,
-                            PyoColors.Amber,
-                        )
-                    }
+            }
+            val ratio = a.cacheHitRatio.takeIf { it.isNotEmpty() } ?: a.keyHitRatio
+            if (ratio.count { it != null } > 1) item {
+                Section("Cache") {
+                    Metric(
+                        if (d.engine == "valkey") "Key hit ratio" else "Cache hit ratio",
+                        "%.1f%%".format((ratio.lastOrNull { it != null } ?: 0.0) * 100),
+                        ratio,
+                        PyoColors.Amber,
+                    )
                 }
-                val storage = a.storage
-                if (storage != null) item {
-                    Section("Storage") {
-                        storage.long("keys")?.let { Field("Keys", it.toString()) }
-                        storage.long("sizeBytes")?.let { Field("Size", bytes(it)) }
-                        storage.long("memoryUsedBytes")?.let { Field("Memory used", bytes(it)) }
-                        storage.long("maxmemoryBytes")?.let { Field("Memory limit", bytes(it), divider = false) }
-                    }
+            }
+            val storage = a.storage
+            if (storage != null) item {
+                Section("Storage") {
+                    storage.long("keys")?.let { Field("Keys", it.toString()) }
+                    storage.long("sizeBytes")?.let { Field("Size", bytes(it)) }
+                    storage.long("memoryUsedBytes")?.let { Field("Memory used", bytes(it)) }
+                    storage.long("maxmemoryBytes")?.let { Field("Memory limit", bytes(it), divider = false) }
                 }
             }
         }
@@ -1150,7 +1149,6 @@ private fun ImportScreen(engineArg: String) {
     val snap = snapshot()
     val team = teamId()
     val actions = rememberActions()
-    val session = LocalSession.current
     val engine = if (engineArg == "mysql") "mysql" else "postgres"
     val ready = snap.clusters.filter { it.teamId == team && it.status in setOf("connected", "degraded") }
     val all = snap.databases(team)
@@ -1162,14 +1160,14 @@ private fun ImportScreen(engineArg: String) {
     var pickingCluster by remember { mutableStateOf(false) }
     var pickingSize by remember { mutableStateOf(false) }
     var check by remember { mutableStateOf<String?>(null) }
-    var failure by remember { mutableStateOf<String?>(null) }
+    val newId = remember { Session.newId("mdb") }
 
     fun body() = buildJsonObject {
         put("teamId", team)
         put("engine", engine)
         put("url", url)
         put("newDatabase", buildJsonObject {
-            put("id", Session.newId("mdb"))
+            put("id", newId)
             put("clusterId", clusterId)
             put("name", name)
             put("size", size)
@@ -1183,7 +1181,7 @@ private fun ImportScreen(engineArg: String) {
         item {
             Section("Source") {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DbField("Database URL", url, { url = it; check = null; failure = null }, placeholder = if (engine == "postgres") "postgres://user:password@db.example.com:5432/shop" else "mysql://user:password@db.example.com:3306/shop")
+                    DbField("Database URL", url, { url = it; check = null }, placeholder = if (engine == "postgres") "postgres://user:password@db.example.com:5432/shop" else "mysql://user:password@db.example.com:3306/shop")
                     Text(
                         "The URL must be reachable from the cluster. Include sslmode=require or verify-full for TLS.",
                         style = MaterialTheme.typography.bodySmall,
@@ -1223,7 +1221,6 @@ private fun ImportScreen(engineArg: String) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = {
-                        failure = null
                         actions.call {
                             check = describeCheck(api.post("/database-imports/check", body()))
                         }
@@ -1234,7 +1231,6 @@ private fun ImportScreen(engineArg: String) {
                 ) { Text("Check") }
                 Button(
                     onClick = {
-                        failure = null
                         actions.call {
                             val res = api.post("/database-imports", body()) as? JsonObject
                             val id = (res?.get("databaseId") as? JsonPrimitive)?.content
@@ -1248,7 +1244,6 @@ private fun ImportScreen(engineArg: String) {
             }
         }
         check?.let { item { Notice(it, PyoColors.Green) } }
-        failure?.let { item { Notice(it) } }
         item {
             Text(
                 "Writes made to the source while it imports aren't copied. A dump file upload is available in the dashboard.",
