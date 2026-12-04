@@ -4,7 +4,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,7 +41,11 @@ data class MoreEntry(val label: String, val icon: ImageVector, val route: String
 
 /** Groups of pages on the More tab, in order: a label and its pages. */
 val moreSections: List<Pair<String, List<MoreEntry>>> = listOf(
-    "Team" to listOf(MoreEntry("Activity", Icons.Outlined.History, Routes.ACTIVITY)),
+    "Team" to listOf(
+        MoreEntry("Members", Icons.Outlined.People, MoreRoutes.MEMBERS),
+        MoreEntry("Teams", Icons.Outlined.Groups, MoreRoutes.TEAMS),
+        MoreEntry("Activity", Icons.Outlined.History, Routes.ACTIVITY),
+    ),
 )
 
 fun NavGraphBuilder.moreGraph(accounts: Accounts, onAddAccount: () -> Unit) {
@@ -48,7 +54,9 @@ fun NavGraphBuilder.moreGraph(accounts: Accounts, onAddAccount: () -> Unit) {
 }
 
 /** The More tab's own screens. */
-fun NavGraphBuilder.morePages() {}
+fun NavGraphBuilder.morePages() {
+    teamPages()
+}
 
 @Composable
 private fun MoreScreen(accounts: Accounts, onAddAccount: () -> Unit) {
