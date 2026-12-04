@@ -45,6 +45,15 @@ class MainActivity : FragmentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        readOpenRequest(intent)
+    }
+
+    private fun readOpenRequest(intent: android.content.Intent?) {
+        intent?.getStringExtra(OpenRequests.EXTRA_DEPLOYMENT)?.let { OpenRequests.deployment.value = it }
+    }
 }
 
 /** Until the saved accounts are read, nothing is drawn, so the welcome page never flashes. */
@@ -82,14 +91,5 @@ private fun Root(accounts: dev.pyo.app.data.Accounts) {
                 onAddAccount = { adding = true },
             )
         }
-    }
-
-    override fun onNewIntent(intent: android.content.Intent) {
-        super.onNewIntent(intent)
-        readOpenRequest(intent)
-    }
-
-    private fun readOpenRequest(intent: android.content.Intent?) {
-        intent?.getStringExtra(OpenRequests.EXTRA_DEPLOYMENT)?.let { OpenRequests.deployment.value = it }
     }
 }
