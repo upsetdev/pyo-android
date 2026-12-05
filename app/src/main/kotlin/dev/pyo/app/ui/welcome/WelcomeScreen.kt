@@ -199,9 +199,9 @@ private fun Choice(
     body: String,
     content: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(12.dp)
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(PyoColors.Card).border(1.dp, PyoColors.Border, shape).padding(16.dp),
+        Modifier.fillMaxWidth().clip(shape).background(PyoColors.Card).padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             icon()
