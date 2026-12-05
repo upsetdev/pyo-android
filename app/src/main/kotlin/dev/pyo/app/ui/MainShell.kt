@@ -1,15 +1,16 @@
 package dev.pyo.app.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.font.FontWeight
+import dev.pyo.app.ui.icons.Marks
+import dev.pyo.app.ui.icons.Ph
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Menu
-import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -58,12 +59,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The bottom menu's tabs. Each is the start of its own back stack. */
-enum class Tab(val route: String, val label: String, val icon: ImageVector) {
-    Home(Routes.HOME, "Home", Icons.Outlined.Home),
-    Projects(Routes.PROJECTS, "Projects", Icons.Outlined.Folder),
-    Databases(Routes.DATABASES, "Databases", Icons.Outlined.Storage),
-    Infra(Routes.INFRA, "Servers", Icons.Outlined.Dns),
-    More(Routes.MORE, "More", Icons.Outlined.Menu),
+/** The bottom bar's tabs: Phosphor icons as the dashboard, filled while open. */
+enum class Tab(val route: String, val label: String, val icon: () -> ImageVector, val openIcon: () -> ImageVector) {
+    Home(Routes.HOME, "Home", { Ph.House }, { Ph.HouseFill }),
+    Projects(Routes.PROJECTS, "Projects", { Marks.Project }, { Marks.ProjectFill }),
+    Databases(Routes.DATABASES, "Databases", { Ph.Database }, { Ph.DatabaseFill }),
+    Infra(Routes.INFRA, "Servers", { Ph.HardDrives }, { Ph.HardDrivesFill }),
+    More(Routes.MORE, "More", { Ph.DotsThreeCircle }, { Ph.DotsThreeCircleFill }),
 }
 
 /** How often the snapshot refreshes while the app is open. */
@@ -145,7 +147,9 @@ fun MainShell(session: Session, accounts: Accounts, onAddAccount: () -> Unit) {
  */
 @Composable
 private fun BottomMenu(nav: androidx.navigation.NavHostController, current: Tab, onSelect: (Tab) -> Unit) {
-    NavigationBar(containerColor = PyoColors.Card, tonalElevation = 0.dp) {
+    Column {
+    HorizontalDivider(color = PyoColors.ShellBorder, thickness = 1.dp)
+    NavigationBar(containerColor = PyoColors.Sidebar, tonalElevation = 0.dp) {
         Tab.entries.forEach { tab ->
             val selected = tab == current
             NavigationBarItem(
@@ -162,16 +166,23 @@ private fun BottomMenu(nav: androidx.navigation.NavHostController, current: Tab,
                         }
                     }
                 },
-                icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(tab.label) },
+                icon = { Icon(if (selected) tab.openIcon() else tab.icon(), contentDescription = null, modifier = Modifier.size(22.dp)) },
+                label = {
+                    Text(
+                        tab.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    )
+                },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = PyoColors.Text,
                     selectedTextColor = PyoColors.Text,
-                    indicatorColor = PyoColors.CardRaised,
-                    unselectedIconColor = PyoColors.Faint,
-                    unselectedTextColor = PyoColors.Faint,
+                    indicatorColor = PyoColors.Accent,
+                    unselectedIconColor = PyoColors.Muted,
+                    unselectedTextColor = PyoColors.Muted,
                 ),
             )
         }
+    }
     }
 }

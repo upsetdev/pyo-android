@@ -1,13 +1,12 @@
 package dev.pyo.app.ui.more
 
+import dev.pyo.app.ui.icons.Ph
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -268,7 +267,6 @@ private fun TeamsScreen() {
                             }, success = "Team renamed")
                         },
                         enabled = name.isNotBlank() && name.trim() != current.name && canAdmin(snap.role(team, snap.user.email)),
-                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Save name") }
                 }
@@ -279,7 +277,7 @@ private fun TeamsScreen() {
                 ListRow(
                     title = "Delete team",
                     subtitle = "Deletes its projects, services, databases and backups.",
-                    icon = Icons.Outlined.Delete,
+                    icon = Ph.Trash,
                     divider = false,
                     onClick = { deleting = true },
                 )

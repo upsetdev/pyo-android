@@ -1,13 +1,12 @@
 package dev.pyo.app.ui.services
 
+import dev.pyo.app.ui.icons.Ph
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -166,7 +165,7 @@ fun DomainsScreen(id: String) {
                     )
                     if (admin) ListRow(
                         title = "Remove domain",
-                        icon = Icons.Outlined.Delete,
+                        icon = Ph.Trash,
                         divider = false,
                         onClick = { removing = d },
                     )
@@ -230,7 +229,7 @@ fun ServiceVolumesScreen(id: String) {
                     if (admin) ListRow(
                         title = "Detach",
                         subtitle = "Unmounted on the next deploy. The data stays.",
-                        icon = Icons.Outlined.Delete,
+                        icon = Ph.Trash,
                         divider = i < volumes.lastIndex,
                         onClick = { detaching = v },
                     )
@@ -352,7 +351,6 @@ fun AutoscaleScreen(id: String) {
                             }, success = "Scaling saved")
                         },
                         enabled = valid && !actions.busy.value,
-                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Save") }
                 }
@@ -417,7 +415,7 @@ fun CronScreen(id: String) {
                         )
                         ListRow(
                             title = "Remove",
-                            icon = Icons.Outlined.Delete,
+                            icon = Ph.Trash,
                             divider = i < jobs.lastIndex,
                             onClick = { removing = j },
                         )
@@ -510,7 +508,7 @@ fun FirewallScreen(id: String) {
                     )
                     if (admin) ListRow(
                         title = "Remove rule",
-                        icon = Icons.Outlined.Delete,
+                        icon = Ph.Trash,
                         divider = i < rules.lastIndex,
                         onClick = { removing = r },
                     )
@@ -672,7 +670,6 @@ fun ProjectSettingsScreen(id: String) {
                             }, success = "Project saved")
                         },
                         enabled = admin && name.isNotBlank() && !actions.busy.value,
-                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Save") }
                 }
@@ -701,7 +698,7 @@ fun ProjectSettingsScreen(id: String) {
                 ListRow(
                     title = "Delete project",
                     subtitle = "Deletes its services. Their volumes are kept, detached.",
-                    icon = Icons.Outlined.Delete,
+                    icon = Ph.Trash,
                     divider = false,
                     onClick = { deleting = true },
                 )

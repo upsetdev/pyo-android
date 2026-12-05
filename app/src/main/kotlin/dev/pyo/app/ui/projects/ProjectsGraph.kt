@@ -1,5 +1,7 @@
 package dev.pyo.app.ui.projects
 
+import dev.pyo.app.ui.icons.Ph
+import dev.pyo.app.ui.components.SecondaryButton
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -9,19 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Stop
-import androidx.compose.material.icons.outlined.Terminal
-import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -201,13 +195,13 @@ private fun ServiceScreen(id: String) {
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(onClick = { confirm = "deploy" }, enabled = !actions.busy.value, shape = RoundedCornerShape(12.dp)) {
-                    Icon(Icons.Outlined.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Deploy")
+                Button(onClick = { confirm = "deploy" }, enabled = !actions.busy.value) {
+                    Icon(Ph.Play, null); Spacer(Modifier.width(6.dp)); Text("Deploy")
                 }
-                ActionButton("Restart", Icons.Outlined.Refresh, !actions.busy.value) { confirm = "restart" }
-                if (s.workloadKind != "CronJob") ActionButton("Scale", Icons.Outlined.UnfoldMore, !actions.busy.value) { scaling = true }
-                ActionButton("Logs", Icons.Outlined.Terminal, true) { nav.navigate(Routes.serviceLogs(s.id)) }
-                if (s.status != "stopped") ActionButton("Stop", Icons.Outlined.Stop, !actions.busy.value) { confirm = "stop" }
+                ActionButton("Restart", Ph.ArrowsClockwise, !actions.busy.value) { confirm = "restart" }
+                if (s.workloadKind != "CronJob") ActionButton("Scale", Ph.CaretUpDown, !actions.busy.value) { scaling = true }
+                ActionButton("Logs", Ph.Terminal, true) { nav.navigate(Routes.serviceLogs(s.id)) }
+                if (s.status != "stopped") ActionButton("Stop", Ph.Stop, !actions.busy.value) { confirm = "stop" }
             }
         }
         item {
@@ -225,7 +219,7 @@ private fun ServiceScreen(id: String) {
                     ListRow(
                         title = d.hostname,
                         subtitle = listOfNotNull(humanize(d.status), "Certificate ${humanize(d.tls).lowercase()}", d.error).joinToString(" · "),
-                        icon = Icons.Outlined.Language,
+                        icon = Ph.Globe,
                         divider = i < s.domains.lastIndex,
                         onClick = { uri.openUri("https://${d.hostname}") },
                     )
@@ -295,7 +289,7 @@ private fun ServiceScreen(id: String) {
 
 @Composable
 private fun ActionButton(label: String, icon: ImageVector, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp)) {
+    SecondaryButton(onClick = onClick, enabled = enabled) {
         Icon(icon, null, tint = PyoColors.Text)
         Spacer(Modifier.width(6.dp))
         Text(label, color = PyoColors.Text)

@@ -1,20 +1,12 @@
 package dev.pyo.app.ui.databases
 
+import dev.pyo.app.ui.icons.Ph
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -108,21 +100,21 @@ private fun TeamBackupsScreen() {
                 ListRow(
                     title = if (settings == null) "Set up backups" else "Edit backup settings",
                     subtitle = "Where backups go, when they run and how many are kept.",
-                    icon = Icons.Outlined.Backup,
+                    icon = Ph.Archive,
                     chevron = true,
                     onClick = { editing = true },
                 )
                 ListRow(
                     title = "Run a backup now",
                     subtitle = "Backs up every database selected for this team.",
-                    icon = Icons.Outlined.Refresh,
+                    icon = Ph.ArrowsClockwise,
                     divider = settings != null,
                     onClick = { actions.run("runTeamBackup", buildJsonObject { put("teamId", team) }, success = "Backup started") },
                 )
                 if (settings != null) ListRow(
                     title = "Remove backup settings",
                     subtitle = "Stops scheduled backups. Existing backups stay in the repository.",
-                    icon = Icons.Outlined.Delete,
+                    icon = Ph.Trash,
                     divider = false,
                     onClick = { removing = true },
                 )
@@ -372,13 +364,13 @@ private fun VolumesScreen() {
         title = "Volumes",
         onBack = { nav.popBackStack() },
         actions = {
-            IconButton(onClick = { adding = true }) { Icon(Icons.Outlined.Add, "New volume") }
+            IconButton(onClick = { adding = true }) { Icon(Ph.Plus, "New volume") }
         },
     ) {
         if (volumes.isEmpty()) item {
             Section("Volumes") {
                 Empty("No volumes yet", "A volume keeps a service's files between deploys.")
-                ListRow(title = "New volume", icon = Icons.Outlined.Add, divider = false, onClick = { adding = true })
+                ListRow(title = "New volume", icon = Ph.Plus, divider = false, onClick = { adding = true })
             }
         }
         if (volumes.isNotEmpty()) item {
@@ -520,9 +512,9 @@ private fun VolumeScreen(id: String) {
         }
         item {
             Section("Actions") {
-                ListRow(title = "Resize", subtitle = "Grow the volume. It can't shrink.", icon = Icons.Outlined.Dns, chevron = true, onClick = { resizing = true })
-                if (v.serviceId != null) ListRow(title = "Detach from ${service?.name ?: "its service"}", icon = Icons.Outlined.Delete, chevron = true, onClick = { detaching = true })
-                ListRow(title = "Delete volume", subtitle = "Its data is deleted.", icon = Icons.Outlined.Delete, divider = false, onClick = { deleting = true })
+                ListRow(title = "Resize", subtitle = "Grow the volume. It can't shrink.", icon = Ph.HardDrives, chevron = true, onClick = { resizing = true })
+                if (v.serviceId != null) ListRow(title = "Detach from ${service?.name ?: "its service"}", icon = Ph.Trash, chevron = true, onClick = { detaching = true })
+                ListRow(title = "Delete volume", subtitle = "Its data is deleted.", icon = Ph.Trash, divider = false, onClick = { deleting = true })
             }
         }
         item {
@@ -542,7 +534,7 @@ private fun VolumeScreen(id: String) {
                     ListRow(
                         title = s.shortId ?: s.id,
                         subtitle = listOfNotNull(dateTime(s.time), s.sizeBytes?.let { bytes(it) }).joinToString(" · "),
-                        icon = Icons.Outlined.Backup,
+                        icon = Ph.Archive,
                         trailing = { TextButton(onClick = { restoring = s }) { Text("Restore") } },
                         divider = i < list.lastIndex,
                     )
@@ -649,7 +641,7 @@ private fun ImagesScreen() {
                             live.takeIf { it > 0 }?.let { "$it live" },
                             labels.takeIf { it.isNotEmpty() }?.joinToString(", "),
                         ).joinToString(" · "),
-                        icon = Icons.Outlined.Image,
+                        icon = Ph.Package,
                         divider = i < images.lastIndex,
                     )
                 }
@@ -681,7 +673,7 @@ private fun RegistryScreen() {
         title = "Registry",
         onBack = { nav.popBackStack() },
         actions = {
-            IconButton(onClick = { adding = true }) { Icon(Icons.Outlined.Add, "Add a registry login") }
+            IconButton(onClick = { adding = true }) { Icon(Ph.Plus, "Add a registry login") }
         },
     ) {
         if (loaded.loading && loaded.value == null) item { Loading() }
@@ -711,7 +703,7 @@ private fun RegistryScreen() {
                                 plural(r.tags, "tag"),
                                 r.bytes?.let { bytes(it) },
                             ).joinToString(" · "),
-                            icon = Icons.Outlined.Dns,
+                            icon = Ph.HardDrives,
                             divider = i < reg.repositories.lastIndex,
                         )
                     }
@@ -733,7 +725,7 @@ private fun RegistryScreen() {
                                 t.expiresAt?.let { "Expires ${dateTime(it)}" } ?: "No expiry",
                                 "Made by ${t.createdBy.ifBlank { "someone" }}",
                             ).joinToString(" · "),
-                            icon = Icons.Outlined.Key,
+                            icon = Ph.Key,
                             trailing = { TextButton(onClick = { revoking = t }) { Text("Revoke", color = PyoColors.Red) } },
                         )
                     }
@@ -752,7 +744,7 @@ private fun RegistryScreen() {
                     ListRow(
                         title = l.host,
                         subtitle = listOf(l.username, if (l.verified) "Verified" else "Not verified").joinToString(" · "),
-                        icon = Icons.Outlined.Link,
+                        icon = Ph.Link,
                         trailing = { TextButton(onClick = { removing = l }) { Text("Remove", color = PyoColors.Red) } },
                     )
                 }

@@ -242,7 +242,6 @@ fun MoveToPyoScreen() {
                 Button(
                     onClick = { confirming = true },
                     enabled = admin && !busy,
-                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(if (busy) "Reading Vercel…" else "Read my Vercel projects") }
             }
@@ -301,7 +300,6 @@ fun MoveToPyoScreen() {
                     }
                 },
                 enabled = admin && picks.isNotEmpty() && !busy,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (busy) "Starting…" else "Import ${picks.size} ${if (picks.size == 1) "item" else "items"}") }
         }

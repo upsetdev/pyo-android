@@ -1,5 +1,6 @@
 package dev.pyo.app.ui.infra
 
+import dev.pyo.app.ui.icons.Ph
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -161,7 +160,7 @@ private fun ClusterScreen(id: String) {
                 ListRow(
                     title = "Remove cluster",
                     subtitle = "Pyo forgets the cluster. Its servers keep running.",
-                    icon = Icons.Outlined.Delete,
+                    icon = Ph.Trash,
                     divider = false,
                     onClick = { removing = true },
                 )
@@ -265,7 +264,6 @@ private fun ServerScreen(id: String) {
                             }, success = "Location saved")
                         },
                         enabled = !actions.busy.value,
-                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Save") }
                 }
@@ -283,13 +281,13 @@ private fun ServerScreen(id: String) {
                 if (s.removal != null) ListRow(
                     title = "Cancel removal",
                     subtitle = "The server takes work again.",
-                    icon = Icons.Outlined.Delete,
+                    icon = Ph.Trash,
                     divider = false,
                     onClick = { actions.run("cancelServerRemoval", buildJsonObject { put("serverId", s.id) }, success = "Removal cancelled") },
                 ) else ListRow(
                     title = "Remove server",
                     subtitle = "Its services move to other servers first.",
-                    icon = Icons.Outlined.Delete,
+                    icon = Ph.Trash,
                     divider = false,
                     onClick = { removing = true },
                 )
@@ -345,7 +343,6 @@ private fun JoinScreen(id: String) {
                     }
                 },
                 enabled = valid && !actions.busy.value && c != null,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (actions.busy.value) "Making the command…" else "Make the join command") }
         }

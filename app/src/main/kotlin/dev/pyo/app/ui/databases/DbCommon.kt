@@ -1,5 +1,6 @@
 package dev.pyo.app.ui.databases
 
+import dev.pyo.app.ui.icons.Ph
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -17,8 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -143,7 +142,7 @@ fun CopyButton(text: String, label: String = "Copy") {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("Pyo", text))
         scope.launch { snackbar.showSnackbar("Copied") }
-    }) { Icon(Icons.Outlined.ContentCopy, label, tint = PyoColors.Faint, modifier = Modifier.height(18.dp)) }
+    }) { Icon(Ph.Copy, label, tint = PyoColors.Faint, modifier = Modifier.height(18.dp)) }
 }
 
 /** A value with its label and a copy button. */
@@ -243,7 +242,6 @@ fun Metric(
         modifier.fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(PyoColors.Card)
-            .border(1.dp, PyoColors.Border, RoundedCornerShape(12.dp))
             .padding(12.dp),
     ) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)

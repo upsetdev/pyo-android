@@ -1,15 +1,7 @@
 package dev.pyo.app.ui.services
 
+import dev.pyo.app.ui.icons.Ph
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraphBuilder
@@ -65,18 +57,18 @@ data class ProjectPage(
 
 /** The service's pages, in the order they're listed. */
 val servicePages: List<ServicePage> = listOf(
-    ServicePage("Variables", Icons.Outlined.Tune, ServiceRoutes::variables),
-    ServicePage("Domains", Icons.Outlined.Language, ServiceRoutes::domains) { it.domains.isNotEmpty() },
-    ServicePage("Volumes", Icons.Outlined.Storage, ServiceRoutes::volumes),
-    ServicePage("Scaling", Icons.Outlined.Refresh, ServiceRoutes::autoscale),
-    ServicePage("Cron jobs", Icons.Outlined.Schedule, ServiceRoutes::cron),
-    ServicePage("Firewall", Icons.Outlined.Lock, ServiceRoutes::firewall),
-    ServicePage("Web firewall", Icons.Outlined.Security, ServiceRoutes::waf) { it.domains.isNotEmpty() },
+    ServicePage("Variables", Ph.SlidersHorizontal, ServiceRoutes::variables),
+    ServicePage("Domains", Ph.Globe, ServiceRoutes::domains) { it.domains.isNotEmpty() },
+    ServicePage("Volumes", Ph.HardDrive, ServiceRoutes::volumes),
+    ServicePage("Scaling", Ph.ArrowsClockwise, ServiceRoutes::autoscale),
+    ServicePage("Cron jobs", Ph.Timer, ServiceRoutes::cron),
+    ServicePage("Firewall", Ph.Lock, ServiceRoutes::firewall),
+    ServicePage("Web firewall", Ph.ShieldCheck, ServiceRoutes::waf) { it.domains.isNotEmpty() },
 )
 
 /** The project's pages, in the order they're listed. */
 val projectPages: List<ProjectPage> = listOf(
-    ProjectPage("Settings", Icons.Outlined.Settings, ServiceRoutes::projectSettings),
+    ProjectPage("Settings", Ph.Gear, ServiceRoutes::projectSettings),
 )
 
 /** Buttons in the top bar of a service's screen. */

@@ -17,4 +17,6 @@ if ! adb shell pidof dev.pyo.app >/dev/null; then
   adb logcat -d -t 200
   exit 1
 fi
+mkdir -p screenshots
+adb exec-out screencap -p > "screenshots/$(basename "$apk" .apk).png"
 echo "The app opened and kept running."

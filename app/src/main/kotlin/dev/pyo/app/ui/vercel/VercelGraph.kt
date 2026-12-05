@@ -131,7 +131,6 @@ private fun ConnectSection(store: VercelStore) {
                     }
                 },
                 enabled = token.isNotBlank() && !busy,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (busy) "Checking…" else "Connect") }
         }
@@ -169,7 +168,6 @@ private fun DisconnectButton(store: VercelStore) {
     val scope = rememberCoroutineScope()
     Button(
         onClick = { scope.launch { store.clear() } },
-        shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth(),
     ) { Text("Disconnect Vercel") }
 }

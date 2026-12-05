@@ -1,13 +1,6 @@
 package dev.pyo.app.ui.more
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.People
+import dev.pyo.app.ui.icons.Ph
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,12 +38,12 @@ data class MoreEntry(val label: String, val icon: ImageVector, val route: String
 /** Groups of pages on the More tab, in order: a label and its pages. */
 val moreSections: List<Pair<String, List<MoreEntry>>> = listOf(
     "Team" to listOf(
-        MoreEntry("Members", Icons.Outlined.People, MoreRoutes.MEMBERS),
-        MoreEntry("Teams", Icons.Outlined.Groups, MoreRoutes.TEAMS),
-        MoreEntry("Activity", Icons.Outlined.History, Routes.ACTIVITY),
+        MoreEntry("Members", Ph.Users, MoreRoutes.MEMBERS),
+        MoreEntry("Teams", Ph.UsersThree, MoreRoutes.TEAMS),
+        MoreEntry("Activity", Ph.ListBullets, Routes.ACTIVITY),
     ),
     "Other platforms" to listOf(
-        MoreEntry("Vercel", Icons.Outlined.Cloud, VercelRoutes.HOME),
+        MoreEntry("Vercel", Ph.Cloud, VercelRoutes.HOME),
     ),
 )
 
@@ -91,15 +84,15 @@ private fun MoreScreen(accounts: Accounts, onAddAccount: () -> Unit) {
                     ListRow(
                         title = a.label,
                         subtitle = a.email.ifBlank { a.userName },
-                        trailing = { if (open) Icon(Icons.Outlined.Check, "Open", tint = PyoColors.Text) },
+                        trailing = { if (open) Icon(Ph.Check, "Open", tint = PyoColors.Text) },
                         onClick = if (open) null else ({ scope.launch { accounts.open(a.id) } }),
                     )
                 }
-                ListRow(title = "Add an account", icon = Icons.Outlined.Add, onClick = onAddAccount)
+                ListRow(title = "Add an account", icon = Ph.Plus, onClick = onAddAccount)
                 ListRow(
                     title = "Sign out of ${session.account.label}",
                     subtitle = snap.user.email.ifBlank { null },
-                    icon = Icons.AutoMirrored.Outlined.Logout,
+                    icon = Ph.SignOut,
                     divider = false,
                     onClick = { signingOut = true },
                 )

@@ -1,5 +1,8 @@
 package dev.pyo.app.ui.databases
 
+import dev.pyo.app.ui.icons.Ph
+import dev.pyo.app.ui.components.SecondaryButton
+import dev.pyo.app.ui.components.PyoSwitch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,24 +14,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Analytics
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -108,7 +99,7 @@ private fun DatabasesScreen() {
         titleContent = { TeamSwitcher() },
         actions = {
             IconButton(onClick = { nav.navigate(DatabaseRoutes.new("postgres")) }) {
-                Icon(Icons.Outlined.Add, "New database")
+                Icon(Ph.Plus, "New database")
             }
         },
     ) {
@@ -117,7 +108,7 @@ private fun DatabasesScreen() {
                 Empty("No databases yet", "Create one on a connected cluster.")
                 ListRow(
                     title = "New database",
-                    icon = Icons.Outlined.Add,
+                    icon = Ph.Plus,
                     divider = false,
                     onClick = { nav.navigate(DatabaseRoutes.new("postgres")) },
                 )
@@ -133,10 +124,10 @@ private fun DatabasesScreen() {
         }
         item {
             Section("Storage") {
-                ListRow(title = "Backups", icon = Icons.Outlined.Backup, chevron = true, onClick = { nav.navigate(DatabaseRoutes.TEAM_BACKUPS) })
-                ListRow(title = "Volumes", icon = Icons.Outlined.Dns, chevron = true, onClick = { nav.navigate(DatabaseRoutes.VOLUMES) })
-                ListRow(title = "Images", icon = Icons.Outlined.Info, chevron = true, onClick = { nav.navigate(DatabaseRoutes.IMAGES) })
-                ListRow(title = "Registry", icon = Icons.Outlined.Link, chevron = true, divider = false, onClick = { nav.navigate(DatabaseRoutes.REGISTRY) })
+                ListRow(title = "Backups", icon = Ph.Archive, chevron = true, onClick = { nav.navigate(DatabaseRoutes.TEAM_BACKUPS) })
+                ListRow(title = "Volumes", icon = Ph.HardDrives, chevron = true, onClick = { nav.navigate(DatabaseRoutes.VOLUMES) })
+                ListRow(title = "Images", icon = Ph.Info, chevron = true, onClick = { nav.navigate(DatabaseRoutes.IMAGES) })
+                ListRow(title = "Registry", icon = Ph.Link, chevron = true, divider = false, onClick = { nav.navigate(DatabaseRoutes.REGISTRY) })
             }
         }
     }
@@ -256,7 +247,7 @@ private fun NewDatabaseScreen(engineArg: String) {
                 ListRow(
                     title = "Import from another database",
                     subtitle = "Copy a Postgres or MySQL database into a new one.",
-                    icon = Icons.Outlined.Backup,
+                    icon = Ph.Archive,
                     chevron = true,
                     divider = false,
                     onClick = { nav.navigate(DatabaseRoutes.importInto(engine)) },
@@ -287,7 +278,6 @@ private fun NewDatabaseScreen(engineArg: String) {
                     )
                 },
                 enabled = valid,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (actions.busy.value) "Creating…" else "Create database") }
         }
@@ -412,17 +402,17 @@ private fun DatabaseScreen(id: String) {
         }
         item {
             Section("Manage") {
-                ListRow(title = "Connect", icon = Icons.Outlined.Link, chevron = true, onClick = { nav.navigate(DatabaseRoutes.connect(d.id)) })
-                ListRow(title = "Backups", icon = Icons.Outlined.Backup, chevron = true, onClick = { nav.navigate(DatabaseRoutes.backups(d.id)) })
+                ListRow(title = "Connect", icon = Ph.Link, chevron = true, onClick = { nav.navigate(DatabaseRoutes.connect(d.id)) })
+                ListRow(title = "Backups", icon = Ph.Archive, chevron = true, onClick = { nav.navigate(DatabaseRoutes.backups(d.id)) })
                 if (d.engine == "postgres" || d.engine == "valkey") ListRow(
                     title = "Extensions",
-                    icon = Icons.Outlined.Extension,
+                    icon = Ph.PuzzlePiece,
                     chevron = true,
                     onClick = { nav.navigate(DatabaseRoutes.extensions(d.id)) },
                 )
-                ListRow(title = "Logs", icon = Icons.Outlined.Terminal, chevron = true, onClick = { nav.navigate(DatabaseRoutes.logs(d.id)) })
-                ListRow(title = "Analytics", icon = Icons.Outlined.Analytics, chevron = true, onClick = { nav.navigate(DatabaseRoutes.analytics(d.id)) })
-                ListRow(title = "Settings", icon = Icons.Outlined.Settings, chevron = true, divider = false, onClick = { nav.navigate(DatabaseRoutes.settings(d.id)) })
+                ListRow(title = "Logs", icon = Ph.Terminal, chevron = true, onClick = { nav.navigate(DatabaseRoutes.logs(d.id)) })
+                ListRow(title = "Analytics", icon = Ph.ChartLine, chevron = true, onClick = { nav.navigate(DatabaseRoutes.analytics(d.id)) })
+                ListRow(title = "Settings", icon = Ph.Gear, chevron = true, divider = false, onClick = { nav.navigate(DatabaseRoutes.settings(d.id)) })
             }
         }
         if (backup != null && d.engine != "valkey") item {
@@ -437,7 +427,7 @@ private fun DatabaseScreen(id: String) {
                 ListRow(
                     title = "Import into another database",
                     subtitle = "Copy this database into a new one.",
-                    icon = Icons.Outlined.Backup,
+                    icon = Ph.Archive,
                     chevron = true,
                     divider = false,
                     onClick = { nav.navigate(DatabaseRoutes.importInto(d.engine)) },
@@ -523,7 +513,6 @@ private fun ConnectScreen(id: String) {
                     }
                 },
                 enabled = !actions.busy.value,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Reveal password") }
         }
@@ -561,7 +550,7 @@ private fun ConnectScreen(id: String) {
                 }
                 ListRow(
                     title = "Connect a service",
-                    icon = Icons.Outlined.Add,
+                    icon = Ph.Plus,
                     chevron = true,
                     divider = false,
                     onClick = { connecting = true },
@@ -729,7 +718,6 @@ private fun BackupsScreen(id: String) {
                     )
                 },
                 enabled = !actions.busy.value,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Save") }
         }
@@ -750,19 +738,18 @@ private fun BackupsScreen(id: String) {
         }
         item {
             Section("Actions") {
-                OutlinedButton(
+                SecondaryButton(
                     onClick = {
                         if (isKv && backupId != null) actions.run("runDatabaseBackup", buildJsonObject { put("id", backupId) }, success = "Backup started")
                         else actions.run("runDatabaseBackup", buildJsonObject { put("id", d.id) }, success = "Backup started")
                     },
                     enabled = !actions.busy.value,
-                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
                 ) { Text("Back up now") }
                 if (!isKv) ListRow(
                     title = "Restore to a new database",
                     subtitle = "Makes a new database from these backups.",
-                    icon = Icons.Outlined.Backup,
+                    icon = Ph.Archive,
                     chevron = true,
                     divider = false,
                     onClick = { restoring = true },
@@ -774,7 +761,7 @@ private fun BackupsScreen(id: String) {
                 ListRow(
                     title = "Turn off backups",
                     subtitle = "Removes this database's schedule and its snapshots.",
-                    icon = Icons.Outlined.Backup,
+                    icon = Ph.Archive,
                     divider = false,
                     onClick = {
                         actions.run("deleteDatabaseBackup", buildJsonObject { put("id", backupId) }, success = "Backups turned off")
@@ -884,7 +871,6 @@ private fun ExtensionsScreen(id: String) {
                     }, success = "Extensions saved")
                 },
                 enabled = !actions.busy.value,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Save extensions") }
         }
@@ -1095,7 +1081,6 @@ private fun DatabaseSettingsScreen(id: String) {
                     }, success = "Settings saved")
                 },
                 enabled = !actions.busy.value,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Save") }
         }
@@ -1104,7 +1089,7 @@ private fun DatabaseSettingsScreen(id: String) {
                 ListRow(
                     title = "Delete database",
                     subtitle = if (protection) "Turn off deletion protection first." else "Its data is deleted and can't be brought back.",
-                    icon = Icons.Outlined.Settings,
+                    icon = Ph.Gear,
                     divider = false,
                     onClick = if (protection) null else ({ deleting = true }),
                 )
@@ -1219,14 +1204,13 @@ private fun ImportScreen(engineArg: String) {
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(
+                SecondaryButton(
                     onClick = {
                         actions.call {
                             check = describeCheck(api.post("/database-imports/check", body()))
                         }
                     },
                     enabled = url.isNotBlank() && clusterId.isNotBlank() && !actions.busy.value,
-                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f),
                 ) { Text("Check") }
                 Button(
@@ -1238,7 +1222,6 @@ private fun ImportScreen(engineArg: String) {
                         }
                     },
                     enabled = check != null && !actions.busy.value,
-                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f),
                 ) { Text("Import") }
             }
@@ -1299,7 +1282,7 @@ fun SwitchRow(title: String, subtitle: String? = null, checked: Boolean, divider
                 if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)
             }
             Spacer(Modifier.width(12.dp))
-            Switch(checked = checked, onCheckedChange = onChange)
+            PyoSwitch(checked, onChange)
         }
         if (divider) HorizontalDivider(color = PyoColors.Border, modifier = Modifier.padding(start = 16.dp))
     }

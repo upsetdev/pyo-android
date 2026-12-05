@@ -1,5 +1,8 @@
 package dev.pyo.app.ui.projects
 
+import dev.pyo.app.ui.icons.Ph
+import dev.pyo.app.ui.theme.PyoFonts
+import dev.pyo.app.ui.components.SecondaryButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,13 +15,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -112,16 +112,15 @@ fun DeploymentScreen(id: String) {
 
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!d.finished) OutlinedButton(onClick = { confirm = "cancel" }, enabled = !actions.busy.value, shape = RoundedCornerShape(12.dp)) {
+                if (!d.finished) SecondaryButton(onClick = { confirm = "cancel" }, enabled = !actions.busy.value) {
                     Text("Cancel deployment", color = PyoColors.Text)
                 }
-                if (d.status == "failed") OutlinedButton(onClick = { confirm = "retry" }, enabled = !actions.busy.value, shape = RoundedCornerShape(12.dp)) {
+                if (d.status == "failed") SecondaryButton(onClick = { confirm = "retry" }, enabled = !actions.busy.value) {
                     Text("Retry", color = PyoColors.Text)
                 }
-                if (d.status == "succeeded" && !isCurrent && !d.imageExpired) OutlinedButton(
+                if (d.status == "succeeded" && !isCurrent && !d.imageExpired) SecondaryButton(
                     onClick = { confirm = "rollback" },
                     enabled = !actions.busy.value,
-                    shape = RoundedCornerShape(12.dp),
                 ) { Text("Roll back to this", color = PyoColors.Text) }
             }
         }
@@ -234,7 +233,7 @@ fun LogLine(l: LogEntry, showSource: Boolean = false) {
             if (showSource && l.source.isNotBlank()) append(l.source.takeLast(5)).append("  ")
             append(l.message)
         },
-        fontFamily = FontFamily.Monospace,
+        fontFamily = PyoFonts.Mono,
         style = MaterialTheme.typography.bodySmall,
         color = color,
         modifier = Modifier.padding(vertical = 1.dp),
@@ -315,7 +314,7 @@ fun LogsScreen(serviceId: String) {
                     )
                 }
             },
-            navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") } },
+            navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Ph.CaretLeft, "Back") } },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = PyoColors.Background),
         )
         error?.let { Column(Modifier.padding(horizontal = 16.dp)) { Notice(it) } }
