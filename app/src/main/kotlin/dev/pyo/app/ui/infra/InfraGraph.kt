@@ -137,7 +137,7 @@ private fun ClusterScreen(id: String) {
                 if (servers.isEmpty()) Empty("No servers yet", "Add one with the join command.")
                 servers.forEachIndexed { i, s ->
                     ListRow(
-                        title = s.name.ifBlank { s.id },
+                        title = s.name.ifBlank { "Unnamed server" },
                         subtitle = listOf(
                             s.roles.takeIf { it.isNotEmpty() }?.joinToString(", ") { humanize(it) },
                             s.location,

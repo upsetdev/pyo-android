@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.Request
 import java.io.IOException
 
@@ -28,7 +30,15 @@ data class VercelDeployment(
     val state: String = "",
     val created: Long = 0,
     val target: String? = null,
-)
+    /** Git details Vercel keeps, such as githubCommitMessage. */
+    val meta: JsonObject = JsonObject(emptyMap()),
+) {
+    private fun metaLine(key: String) =
+        (meta[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
+
+    /** What to call it: its commit message, else its address, else its project's name. */
+    val title: String get() = metaLine("githubCommitMessage") ?: metaLine("gitlabCommitMessage") ?: url ?: name
+}
 
 @Serializable
 private data class VercelProjects(val projects: List<VercelProject> = emptyList())

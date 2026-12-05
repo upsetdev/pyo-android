@@ -1,5 +1,6 @@
 package dev.pyo.app.ui.home
 
+import dev.pyo.app.ui.components.deployTitle
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -127,7 +128,7 @@ fun DeploymentRow(snap: Snapshot, d: Deployment, divider: Boolean = true, showSe
         humanize(d.trigger),
     ).joinToString(" · ")
     ListRow(
-        title = if (showService) service?.name ?: d.serviceId else d.revisionLabel.ifBlank { d.id },
+        title = if (showService) service?.name ?: "Deleted service" else deployTitle(d),
         subtitle = what,
         leading = { StatusDot(d.status) },
         trailing = { Text(ago(d.createdAt), style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted) },

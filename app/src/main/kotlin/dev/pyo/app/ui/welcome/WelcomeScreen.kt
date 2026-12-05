@@ -1,5 +1,6 @@
 package dev.pyo.app.ui.welcome
 
+import dev.pyo.app.ui.icons.Marks
 import dev.pyo.app.ui.icons.Ph
 import dev.pyo.app.ui.theme.PyoFonts
 import dev.pyo.app.ui.components.SecondaryButton
@@ -121,8 +122,10 @@ fun WelcomeScreen(onSignedIn: suspend (Account) -> Unit, onCancel: (() -> Unit)?
     ) {
         if (onCancel != null) TextButton(onClick = onCancel) { Text("Cancel", color = PyoColors.Muted) }
         Spacer(Modifier.height(24.dp))
-        Text("Pyo", fontSize = 40.sp, style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(8.dp))
+        Icon(Marks.Pyo, contentDescription = "Pyo", tint = PyoColors.Text, modifier = Modifier.size(44.dp))
+        Spacer(Modifier.height(18.dp))
+        Text("Sign in to Pyo", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(6.dp))
         Text(
             "Sign in to see and manage your projects, services, databases and servers.",
             style = MaterialTheme.typography.bodyLarge,

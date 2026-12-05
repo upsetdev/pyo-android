@@ -194,7 +194,7 @@ private fun VercelProjectScreen(id: String, name: String) {
             Section("Recent deployments") {
                 list.forEachIndexed { i, d ->
                     ListRow(
-                        title = d.url ?: d.uid,
+                        title = d.title,
                         subtitle = listOfNotNull(humanize(d.state), d.target?.let { humanize(it) }, ago(d.created).takeIf { it.isNotBlank() })
                             .joinToString(" · "),
                         leading = { StatusDot(statusFor(d.state)) },

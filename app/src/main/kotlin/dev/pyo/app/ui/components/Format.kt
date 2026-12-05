@@ -42,6 +42,10 @@ fun mib(v: Number): String {
     return if (m >= 1024) "%.1f GB".format(m / 1024) else "${m.toInt()} MB"
 }
 
+/** A deployment's name: its commit or tag, else how and when it started ("Manual deploy, 5 Dec 2026, 09:36"). */
+fun deployTitle(d: dev.pyo.app.data.Deployment): String =
+    d.revisionLabel.ifBlank { "${humanize(d.trigger)} deploy, ${dateTime(d.createdAt)}" }
+
 fun plural(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
 
 /** Reads a string field from raw JSON, or null. */

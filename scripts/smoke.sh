@@ -4,6 +4,8 @@
 set -euo pipefail
 apk=${1:-$(ls app/build/outputs/apk/debug/*.apk | head -1)}
 adb install -r "$apk"
+# Allow notifications first, so the permission prompt doesn't cover the screenshot.
+adb shell pm grant dev.pyo.app android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am start -W -n dev.pyo.app/.MainActivity
 sleep 20

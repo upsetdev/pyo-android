@@ -532,7 +532,7 @@ private fun VolumeScreen(id: String) {
                 )
                 list.forEachIndexed { i, s ->
                     ListRow(
-                        title = s.shortId ?: s.id,
+                        title = dateTime(s.time),
                         subtitle = listOfNotNull(dateTime(s.time), s.sizeBytes?.let { bytes(it) }).joinToString(" · "),
                         icon = Ph.Archive,
                         trailing = { TextButton(onClick = { restoring = s }) { Text("Restore") } },
@@ -549,7 +549,7 @@ private fun VolumeScreen(id: String) {
     }
     restoring?.let { s ->
         ConfirmDialog(
-            title = "Restore ${v.name} from ${s.shortId ?: s.id}?",
+            title = "Restore ${v.name} from ${dateTime(s.time)}?",
             body = "The volume goes back to this snapshot. Its service stops while it restores and the data after the snapshot is lost.",
             confirm = "Restore",
             danger = true,
@@ -719,7 +719,7 @@ private fun RegistryScreen() {
                     )
                     reg.tokens.forEach { t ->
                         ListRow(
-                            title = t.name.ifBlank { t.id },
+                            title = t.name.ifBlank { "Unnamed token" },
                             subtitle = listOfNotNull(
                                 t.scope?.let(::humanize),
                                 t.expiresAt?.let { "Expires ${dateTime(it)}" } ?: "No expiry",
@@ -807,7 +807,7 @@ private fun RegistryScreen() {
     }
     revoking?.let { t ->
         ConfirmDialog(
-            title = "Revoke ${t.name.ifBlank { t.id }}?",
+            title = "Revoke ${t.name.ifBlank { "this token" }}?",
             body = "Pipelines using it can't push or pull with it anymore.",
             confirm = "Revoke",
             danger = true,

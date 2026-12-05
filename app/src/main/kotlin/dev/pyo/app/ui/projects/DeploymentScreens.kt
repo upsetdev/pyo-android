@@ -1,5 +1,6 @@
 package dev.pyo.app.ui.projects
 
+import dev.pyo.app.ui.components.deployTitle
 import dev.pyo.app.ui.icons.Ph
 import dev.pyo.app.ui.theme.PyoFonts
 import dev.pyo.app.ui.components.SecondaryButton
@@ -93,7 +94,7 @@ fun DeploymentScreen(id: String) {
     val isCurrent = service?.currentDeploymentId == d.id
 
     Screen(
-        title = d.revisionLabel.ifBlank { d.id },
+        title = deployTitle(d),
         subtitle = service?.name,
         onBack = { nav.popBackStack() },
     ) {
@@ -194,7 +195,7 @@ fun DeploymentScreen(id: String) {
         )
         "rollback" -> ConfirmDialog(
             title = "Roll back ${service?.name.orEmpty()}?",
-            body = "Deploys ${d.revisionLabel.ifBlank { d.id }} again, from ${ago(d.createdAt)}.",
+            body = "Deploys ${deployTitle(d)} again, from ${ago(d.createdAt)}.",
             confirm = "Roll back",
             onConfirm = {
                 confirm = null

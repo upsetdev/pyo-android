@@ -1,5 +1,15 @@
 package dev.pyo.app.ui.projects
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import dev.pyo.app.ui.components.IconTile
+import dev.pyo.app.ui.components.Stat
+import dev.pyo.app.ui.services.TrafficSection
+import dev.pyo.app.ui.theme.PyoFonts
 import dev.pyo.app.ui.icons.Ph
 import dev.pyo.app.ui.components.SecondaryButton
 import androidx.compose.foundation.horizontalScroll
@@ -173,44 +183,64 @@ private fun ServiceScreen(id: String) {
     val project = snap.project(s.projectId)
     val deployments = snap.deploymentsOf(id)
 
+    val cron = s.workloadKind == "CronJob"
+    val primary = s.domains.firstOrNull()
     Screen(
-        title = s.name,
-        subtitle = project?.name,
+        title = project?.name.orEmpty(),
         onBack = { nav.popBackStack() },
         actions = serviceActions(s),
     ) {
+        // The dashboard's service header: icon, name, address, status line, actions.
         item {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-                StatusLabel(s.status)
-                Spacer(Modifier.width(12.dp))
-                snap.cluster(s.clusterId)?.let { Tag(it.name) }
-                deployments.firstOrNull()?.let {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(if (cron) Ph.Timer else if (primary != null) Ph.Globe else Ph.Cube, size = 44, tint = PyoColors.Text.copy(alpha = 0.85f))
                     Spacer(Modifier.width(12.dp))
-                    Text("Deployed ${ago(it.createdAt)}", style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)
+                    Column(Modifier.weight(1f)) {
+                        Text(s.name, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 22.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (primary != null) Row(
+                            Modifier.clickable { uri.openUri("https://${primary.hostname}") },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(primary.hostname, fontFamily = PyoFonts.Mono, fontSize = 12.5.sp, color = PyoColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Icon(Ph.ArrowUpRight, null, Modifier.padding(start = 3.dp).size(11.dp), tint = PyoColors.Muted)
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    StatusLabel(s.status)
+                    val parts = listOfNotNull(
+                        if (cron) "Runs ${s.schedule.orEmpty()} UTC" else plural(s.runtime.desired ?: s.replicas, "replica"),
+                        snap.cluster(s.clusterId)?.name,
+                        deployments.firstOrNull()?.let { "Deployed ${ago(it.createdAt)}" },
+                    )
+                    parts.forEach {
+                        Spacer(Modifier.width(14.dp))
+                        Text(it, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal), color = PyoColors.Muted, maxLines = 1)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = { confirm = "deploy" }, enabled = !actions.busy.value, modifier = Modifier.weight(1f)) {
+                        Icon(Ph.Rocket, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Deploy")
+                    }
+                    SecondaryButton(onClick = { confirm = "restart" }, enabled = !actions.busy.value, modifier = Modifier.weight(1f)) { Text("Restart") }
+                    if (!cron) SecondaryButton(onClick = { scaling = true }, enabled = !actions.busy.value, modifier = Modifier.weight(1f)) { Text("Scale") }
                 }
             }
         }
+        if (!cron) item { TrafficSection(s) }
         item {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(onClick = { confirm = "deploy" }, enabled = !actions.busy.value) {
-                    Icon(Ph.Play, null); Spacer(Modifier.width(6.dp)); Text("Deploy")
-                }
-                ActionButton("Restart", Ph.ArrowsClockwise, !actions.busy.value) { confirm = "restart" }
-                if (s.workloadKind != "CronJob") ActionButton("Scale", Ph.CaretUpDown, !actions.busy.value) { scaling = true }
-                ActionButton("Logs", Ph.Terminal, true) { nav.navigate(Routes.serviceLogs(s.id)) }
-                if (s.status != "stopped") ActionButton("Stop", Ph.Stop, !actions.busy.value) { confirm = "stop" }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Stat(Ph.Cpu, "%.2f".format(s.runtime.cpuMillis / 1000.0).trimEnd('0').trimEnd('.'), "CPU", Modifier.weight(1f), unit = "vCPU")
+                Stat(Ph.HardDrive, mib(s.runtime.memoryMi), "Memory", Modifier.weight(1f))
             }
         }
         item {
-            Section("Overview") {
-                Field("Replicas", if (s.workloadKind == "CronJob") "Runs ${s.schedule.orEmpty()} (UTC)" else "${s.runtime.readyReplicas} of ${s.runtime.desired ?: s.replicas} ready")
-                Field("CPU", "${s.runtime.cpuMillis}m")
-                Field("Memory", mib(s.runtime.memoryMi))
+            Section("Live") {
+                Field("Replicas", if (cron) "Runs ${s.schedule.orEmpty()} (UTC)" else "${s.runtime.readyReplicas} of ${s.runtime.desired ?: s.replicas} ready")
                 Field("Restarts", s.runtime.restarts.toString())
-                Field("Source", sourceLabel(s), mono = true, divider = false)
+                Field("Source", sourceLabel(s), mono = true)
+                ListRow(title = "Logs", icon = Ph.Terminal, chevron = true, divider = false, onClick = { nav.navigate(Routes.serviceLogs(s.id)) })
             }
         }
         if (s.domains.isNotEmpty()) item {
@@ -237,6 +267,18 @@ private fun ServiceScreen(id: String) {
         if (pages.isNotEmpty()) item {
             Section("Settings") {
                 pages.forEachIndexed { i, p -> PageRow(p.label, p.icon, divider = i < pages.lastIndex) { nav.navigate(p.route(s.id)) } }
+            }
+        }
+        if (s.status != "stopped") item {
+            Section("Danger", danger = true) {
+                ListRow(
+                    title = "Stop ${s.name}",
+                    subtitle = "Its replicas stop. Deploy it again to start it.",
+                    icon = Ph.Stop,
+                    danger = true,
+                    divider = false,
+                    onClick = { if (!actions.busy.value) confirm = "stop" },
+                )
             }
         }
     }

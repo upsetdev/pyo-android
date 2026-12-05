@@ -437,7 +437,7 @@ private fun DatabaseScreen(id: String) {
         if (d.restoredFrom != null) item {
             Section("Restored from") {
                 ListRow(
-                    title = d.restoredFrom.sourceName.ifBlank { d.restoredFrom.sourceId },
+                    title = d.restoredFrom.sourceName.ifBlank { snap.database(d.restoredFrom.sourceId)?.name ?: "A deleted database" },
                     subtitle = d.restoredFrom.targetTime?.let { "At $it" } ?: "At the latest point",
                     divider = false,
                 )
@@ -732,7 +732,6 @@ private fun BackupsScreen(id: String) {
         }
         if (isKv && backupId != null) item {
             Section("KV snapshots") {
-                Field("Backup database", backupId, mono = true)
                 Field("Kept", "$keep snapshots", divider = false)
             }
         }
