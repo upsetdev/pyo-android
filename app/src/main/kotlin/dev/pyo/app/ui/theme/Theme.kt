@@ -1,9 +1,11 @@
 package dev.pyo.app.ui.theme
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -120,5 +122,8 @@ private val PyoType = Typography(
 
 @Composable
 fun PyoTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = PyoDark, typography = PyoType, content = content)
+    MaterialTheme(colorScheme = PyoDark, typography = PyoType) {
+        // Text outside a Material surface reads light, not the default black.
+        CompositionLocalProvider(LocalContentColor provides PyoColors.Text, content = content)
+    }
 }
