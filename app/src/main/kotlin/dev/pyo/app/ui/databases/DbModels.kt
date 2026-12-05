@@ -45,7 +45,7 @@ data class DbReplicaMember(
     val name: String = "",
     val ready: Boolean = false,
     val server: String = "",
-    val lagSeconds: Long? = null,
+    val lagSeconds: Double? = null,
 )
 
 @Serializable
@@ -145,7 +145,7 @@ data class ReplicaMember(
     val name: String = "",
     val ready: Boolean = false,
     val server: String = "",
-    val lagSeconds: Long? = null,
+    val lagSeconds: Double? = null,
 )
 
 @Serializable

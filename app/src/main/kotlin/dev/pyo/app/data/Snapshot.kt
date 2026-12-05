@@ -27,7 +27,11 @@ class Snapshot(val raw: JsonObject) {
 
     fun <T> listOf(key: String, s: KSerializer<T>): List<T> {
         val arr = raw[key] as? JsonArray ?: return emptyList()
-        return arr.mapNotNull { runCatching { PyoJson.decodeFromJsonElement(s, it) }.getOrNull() }
+        return arr.mapNotNull { el ->
+            runCatching { PyoJson.decodeFromJsonElement(s, el) }
+                .onFailure { e -> runCatching { android.util.Log.w("Pyo", "Skipped an item of $key that didn't decode: ${e.message}") } }
+                .getOrNull()
+        }
     }
 
     fun <T> decode(key: String, s: KSerializer<T>): T? {

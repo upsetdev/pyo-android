@@ -65,8 +65,9 @@ data class Domain(
 data class ServiceRuntime(
     val desired: Int? = null,
     val readyReplicas: Int = 0,
-    val cpuMillis: Int = 0,
-    val memoryMi: Int = 0,
+    /** Pyo sends these as decimals (f64), e.g. 245.5 and 612.0. */
+    val cpuMillis: Double = 0.0,
+    val memoryMi: Double = 0.0,
     val restarts: Int = 0,
 )
 
