@@ -28,6 +28,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // For testing builds only: signed with the debug key so it installs
+            // over a debug build. Play builds need their own upload key.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

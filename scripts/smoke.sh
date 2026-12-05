@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Installs the debug app on a running emulator, opens it and fails if it
+# Installs the app (the APK given, or the debug one) on a running emulator, opens it and fails if it
 # crashes in the first 20 seconds.
 set -euo pipefail
-apk=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+apk=${1:-$(ls app/build/outputs/apk/debug/*.apk | head -1)}
 adb install -r "$apk"
 adb logcat -c
 adb shell am start -W -n dev.pyo.app/.MainActivity
