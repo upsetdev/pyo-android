@@ -17,8 +17,9 @@ The Android app for [Pyo](https://pyo.dev). Kotlin and Jetpack Compose.
 - Projects and services: deploy, restart, stop, scale, logs, deployment
   pages, rollback. Rollback asks for the phone's fingerprint, face or screen
   lock. Without a screen lock, rollback is refused.
-- Service pages: variables (secrets revealed on request), domains, volumes,
-  scaling, cron jobs, firewall rules, the web firewall, and project settings.
+- Service pages: environment variables (secrets revealed on request),
+  domains, volumes, scaling, cron jobs, firewall rules, the web firewall, and
+  project settings.
 - Databases and storage: Postgres, MySQL and KV databases, backups and
   restore, extensions, logs, analytics, team backups, volumes, images and the
   registry.
@@ -38,8 +39,8 @@ Limits:
 - Failed-deploy notices are checked in the background, not pushed. They can
   arrive up to about 15 minutes late, and not at all while the phone has no
   network or the OS stops background work.
-- Services can't be created from the app yet, and variables and domains can't
-  be added or edited. Use the dashboard for those.
+- Services can't be created from the app yet, and environment variables and
+  domains can't be added or edited. Use the dashboard for those.
 
 ## Build
 

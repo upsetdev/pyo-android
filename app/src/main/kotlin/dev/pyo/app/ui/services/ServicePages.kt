@@ -81,7 +81,7 @@ private fun ServiceMissing(title: String, onBack: () -> Unit) {
     Screen(title = title, onBack = onBack) { item { Empty("This service isn't there anymore") } }
 }
 
-// ── Variables ──────────────────────────────────────────────────────────
+// ── Environment ────────────────────────────────────────────────────────
 
 @Composable
 fun VariablesScreen(id: String) {
@@ -91,14 +91,14 @@ fun VariablesScreen(id: String) {
     val actions = rememberActions()
     val s = snap.service(id)
     val raw = snap.serviceRaw(id)
-    if (s == null) return ServiceMissing("Variables") { nav.popBackStack() }
+    if (s == null) return ServiceMissing("Environment variables") { nav.popBackStack() }
     val admin = canAdmin(snap.role(s.teamId, snap.user.email))
     val env = (raw?.get("env") as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
     var shown by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
-    Screen(title = "Variables", subtitle = s.name, onBack = { nav.popBackStack() }) {
+    Screen(title = "Environment variables", subtitle = s.name, onBack = { nav.popBackStack() }) {
         item {
-            Section("Variables") {
+            Section {
                 if (env.isEmpty()) Empty("No variables", "Set them on the dashboard. Pyo sends them on the next deploy.")
                 env.forEachIndexed { i, v ->
                     val key = v.str("key").orEmpty()

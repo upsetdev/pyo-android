@@ -10,7 +10,7 @@ import dev.pyo.app.data.Service
 import dev.pyo.app.ui.enc
 
 // The services area: a service's and a project's pages beyond what the
-// Projects tab shows (variables, domains, volumes, cron jobs, firewall,
+// Projects tab shows (environment, domains, volumes, cron jobs, firewall,
 // web firewall, autoscale) and project settings. Its screens live in
 // ServicePages.kt.
 
@@ -57,7 +57,7 @@ data class ProjectPage(
 
 /** The service's pages, in the order they're listed. */
 val servicePages: List<ServicePage> = listOf(
-    ServicePage("Variables", Ph.SlidersHorizontal, ServiceRoutes::variables),
+    ServicePage("Environment", Ph.BracketsCurly, ServiceRoutes::variables),
     ServicePage("Domains", Ph.Globe, ServiceRoutes::domains) { it.domains.isNotEmpty() },
     ServicePage("Volumes", Ph.HardDrive, ServiceRoutes::volumes),
     ServicePage("Scaling", Ph.ArrowsClockwise, ServiceRoutes::autoscale),
