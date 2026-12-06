@@ -287,19 +287,60 @@ data class DbLogs(
     val fetchedAt: Long = 0,
 )
 
+/** A series: one value per time bucket, null where nothing was measured. */
+typealias Series = List<Double?>
+
+/** The newest measured value of a series. */
+fun Series?.latest(): Double? = this?.lastOrNull { it != null }
+
+/** GET /databases/{id}/analytics (pyo dash backend.ts DatabaseAnalytics). */
+@Serializable
+data class DbConnections(
+    val primary: Series? = null,
+    val replicas: Series? = null,
+    /** The engine's connection limit: one number, not a series. */
+    val limit: Double? = null,
+    val poolerActive: Series? = null,
+    val poolerWaiting: Series? = null,
+)
+
+@Serializable
+data class DbStorage(
+    val sizeBytes: Series? = null,
+    val memoryUsedBytes: Series? = null,
+    /** One number, not a series. */
+    val maxmemoryBytes: Double? = null,
+    val keys: Series? = null,
+)
+
+/** One instance, read replica, pooler or KV endpoint, with its own series. */
+@Serializable
+data class DbMemberSeries(
+    val name: String = "",
+    val component: String = "",
+    val role: String = "",
+    val server: String = "",
+    val cpu: Series? = null,
+    val memoryMi: Series? = null,
+    val connections: Series? = null,
+    val lagSeconds: Series? = null,
+)
+
 @Serializable
 data class DbAnalytics(
+    val range: String = "",
+    val stepMs: Long = 0,
     val times: List<Long?> = emptyList(),
-    val connections: JsonObject? = null,
-    val transactions: List<Double?> = emptyList(),
-    val queries: List<Double?> = emptyList(),
-    val commands: List<Double?> = emptyList(),
-    val poolerQueries: List<Double?> = emptyList(),
-    val cacheHitRatio: List<Double?> = emptyList(),
-    val keyHitRatio: List<Double?> = emptyList(),
-    val evictions: List<Double?> = emptyList(),
-    val storage: JsonObject? = null,
-    val members: List<JsonObject> = emptyList(),
+    val members: List<DbMemberSeries> = emptyList(),
+    val transactions: Series? = null,
+    val queries: Series? = null,
+    val poolerQueries: Series? = null,
+    val commands: Series? = null,
+    val connections: DbConnections? = null,
+    val cacheHitRatio: Series? = null,
+    val keyHitRatio: Series? = null,
+    val evictions: Series? = null,
+    val storage: DbStorage? = null,
 )
 
 @Serializable

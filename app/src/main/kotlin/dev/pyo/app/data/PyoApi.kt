@@ -120,7 +120,7 @@ class PyoApi(val baseUrl: String, private val token: String?) {
             val text = r.body.string()
             if (!r.isSuccessful) throw errorFrom(r.code, text)
             if (text.isBlank()) JsonNull else try {
-                PyoJson.parseToJsonElement(text)
+                wholeNumbers(PyoJson.parseToJsonElement(text))
             } catch (e: Exception) {
                 throw PyoException("${hostOf(baseUrl)} didn't answer like a Pyo. Check the address.")
             }
@@ -146,3 +146,21 @@ class PyoApi(val baseUrl: String, private val token: String?) {
 }
 
 fun hostOf(url: String): String = url.toHttpUrlOrNull()?.host ?: url
+
+/**
+ * Pyo writes some counts it gets from Rust as decimals ("612.0"). The app
+ * reads those as whole numbers, which fail on a decimal point and would drop
+ * the whole item. Whole-valued decimals become plain integers here; real
+ * fractions stay as they are.
+ */
+fun wholeNumbers(el: JsonElement): JsonElement = when (el) {
+    is JsonObject -> JsonObject(el.mapValues { wholeNumbers(it.value) })
+    is kotlinx.serialization.json.JsonArray -> kotlinx.serialization.json.JsonArray(el.map { wholeNumbers(it) })
+    is JsonPrimitive -> {
+        val c = el.content
+        if (!el.isString && c.endsWith(".0") && c.dropLast(2).let { it.isNotEmpty() && it.trimStart('-').all(Char::isDigit) }) {
+            JsonPrimitive(c.dropLast(2).toLong())
+        } else el
+    }
+    else -> el
+}

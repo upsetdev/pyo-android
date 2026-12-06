@@ -1,5 +1,10 @@
 package dev.pyo.app.ui.databases
 
+import dev.pyo.app.ui.components.Stat
+import dev.pyo.app.ui.components.Footnote
+import dev.pyo.app.ui.components.mib
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import dev.pyo.app.ui.icons.Ph
 import dev.pyo.app.ui.components.SecondaryButton
 import dev.pyo.app.ui.components.PyoSwitch
@@ -917,7 +922,7 @@ private fun DbLogsScreen(id: String) {
             Section("Events") {
                 events.take(20).forEachIndexed { i, e ->
                     ListRow(
-                        title = e.str("message") ?: e.str("title") ?: humanize(e.str("type") ?: "event"),
+                        title = e.str("message")?.takeIf { it.isNotBlank() } ?: e.str("reason") ?: humanize(e.str("type") ?: "event"),
                         subtitle = e.long("at")?.let { ago(it) },
                         divider = i < events.take(20).lastIndex,
                     )
@@ -939,80 +944,102 @@ private fun AnalyticsScreen(id: String) {
         Screen(title = "Analytics", onBack = { nav.popBackStack() }) { item { Empty("This database isn't there anymore") } }
         return
     }
-    val loaded = rememberLive(10_000, d.id) {
-        PyoJson.decodeFromJsonElement(DbAnalytics.serializer(), session.api.get("/databases/${d.id}/analytics"))
+    var range by remember { mutableStateOf("24h") }
+    val loaded = rememberLive(30_000, "${d.id}|$range") {
+        PyoJson.decodeFromJsonElement(DbAnalytics.serializer(), session.api.get("/databases/${d.id}/analytics", mapOf("range" to range)))
     }
-    Screen(title = "Analytics of ${d.name}", onBack = { nav.popBackStack() }) {
-        if (loaded.loading && loaded.value == null) item { Loading() }
-        loaded.error?.let { item { Notice(it) } }
-        val a = loaded.value
-        val connections = a?.connections
-        val perSecond = if (d.engine == "postgres") a?.transactions else if (d.engine == "mysql") a?.queries else a?.commands
-        val secondLabel = when (d.engine) {
-            "postgres" -> "Transactions/s"
-            "mysql" -> "Queries/s"
-            else -> "Commands/s"
+    Screen(title = "Analytics", subtitle = d.name, onBack = { nav.popBackStack() }) {
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("1h" to "1 hour", "24h" to "24 hours", "7d" to "7 days", "30d" to "30 days").forEach { (v, label) ->
+                    val on = v == range
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (on) PyoColors.Info else PyoColors.Muted,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) PyoColors.Blue.copy(alpha = 0.15f) else PyoColors.Card)
+                            .clickable { range = v }.padding(horizontal = 11.dp, vertical = 6.dp),
+                    )
+                }
+            }
         }
-        if (a != null) {
+        val a = loaded.value
+        if (loaded.loading && a == null) item { Loading() }
+        loaded.error?.let { item { Notice(it) } }
+        if (a != null && a.times.isEmpty()) item {
+            Empty("No figures yet", "They appear a minute or two after the database starts, once its cluster reports them.")
+        }
+        if (a != null && a.times.isNotEmpty()) {
+            val c = a.connections
+            val perSecond = when (d.engine) { "postgres" -> a.transactions; "mysql" -> a.queries; else -> a.commands }
+            val perLabel = when (d.engine) { "postgres" -> "Transactions/s"; "mysql" -> "Queries/s"; else -> "Commands/s" }
             item {
-                Section("Now") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Metric(
-                            "Connections",
-                            (connections?.long("primary") ?: 0).toString(),
-                            connections?.long("primary")?.let { listOf(it.toDouble()) } ?: emptyList(),
-                            PyoColors.Green,
-                            Modifier.weight(1f),
-                        )
-                        Metric(
-                            secondLabel,
-                            "%.1f".format(perSecond?.lastOrNull { it != null } ?: 0.0),
-                            perSecond.orEmpty(),
-                            PyoColors.Blue,
-                            Modifier.weight(1f),
-                        )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Stat(Ph.PlugsConnected, num(c?.primary.latest()), "Connections", Modifier.weight(1f),
+                            unit = c?.limit?.let { "of ${it.toLong()}" }) { SeriesLine(c?.primary, PyoColors.Green) }
+                        Stat(Ph.Lightning, num(perSecond.latest(), 1), perLabel, Modifier.weight(1f)) { SeriesLine(perSecond, PyoColors.Blue) }
+                    }
+                    val ratio = if (d.engine == "valkey") a.keyHitRatio else a.cacheHitRatio
+                    val size = a.storage?.sizeBytes ?: a.storage?.memoryUsedBytes
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Stat(Ph.Gauge, ratio.latest()?.let { "%.1f".format(it * 100) } ?: "—", if (d.engine == "valkey") "Key hits" else "Cache hits",
+                            Modifier.weight(1f), unit = if (ratio.latest() != null) "%" else null) { SeriesLine(ratio, PyoColors.Amber) }
+                        Stat(Ph.HardDrive, size.latest()?.let { bytes(it.toLong()) } ?: "—", if (d.engine == "valkey") "Memory" else "Size",
+                            Modifier.weight(1f)) { SeriesLine(size, Color(0xFF8D62F2)) }
                     }
                 }
             }
             item {
-                Section("Connections") {
-                    Field("Primary", (connections?.long("primary") ?: 0).toString())
-                    Field("Replicas", (connections?.long("replicas") ?: 0).toString())
-                    Field("Limit", (connections?.long("limit") ?: 0).toString())
-                    val poolerActive = connections?.long("poolerActive")
-                    if (poolerActive != null) Field("Pooler active", poolerActive.toString())
-                    val poolerWaiting = connections?.long("poolerWaiting")
-                    if (poolerWaiting != null) Field("Pooler waiting", poolerWaiting.toString(), divider = false)
+                Section("Connections now") {
+                    Field("Primary", num(c?.primary.latest()))
+                    if (c?.replicas.latest() != null) Field("Replicas", num(c?.replicas.latest()))
+                    Field("Limit", c?.limit?.let { num(it) } ?: "—", divider = c?.poolerActive.latest() != null)
+                    c?.poolerActive.latest()?.let { Field("Pooler active", num(it)) }
+                    c?.poolerWaiting.latest()?.let { Field("Pooler waiting", num(it), divider = false) }
                 }
             }
-            item {
-                Section("History") {
-                    if (perSecond.orEmpty().count { it != null } > 1) Sparkline(perSecond.orEmpty(), Modifier.padding(12.dp), PyoColors.Blue)
-                    else Text("Not enough samples yet.", style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted, modifier = Modifier.padding(16.dp))
-                }
-            }
-            val ratio = a.cacheHitRatio.takeIf { it.isNotEmpty() } ?: a.keyHitRatio
-            if (ratio.count { it != null } > 1) item {
-                Section("Cache") {
-                    Metric(
-                        if (d.engine == "valkey") "Key hit ratio" else "Cache hit ratio",
-                        "%.1f%%".format((ratio.lastOrNull { it != null } ?: 0.0) * 100),
-                        ratio,
-                        PyoColors.Amber,
-                    )
-                }
-            }
-            val storage = a.storage
-            if (storage != null) item {
+            val st = a.storage
+            if (st != null && (st.keys.latest() != null || st.maxmemoryBytes != null)) item {
                 Section("Storage") {
-                    storage.long("keys")?.let { Field("Keys", it.toString()) }
-                    storage.long("sizeBytes")?.let { Field("Size", bytes(it)) }
-                    storage.long("memoryUsedBytes")?.let { Field("Memory used", bytes(it)) }
-                    storage.long("maxmemoryBytes")?.let { Field("Memory limit", bytes(it), divider = false) }
+                    st.keys.latest()?.let { Field("Keys", num(it)) }
+                    st.memoryUsedBytes.latest()?.let { Field("Memory used", bytes(it.toLong())) }
+                    Field("Memory limit", st.maxmemoryBytes?.let { bytes(it.toLong()) } ?: "None", divider = false)
                 }
             }
+            if (a.members.isNotEmpty()) item {
+                Section("Members") {
+                    a.members.forEachIndexed { i, m ->
+                        ListRow(
+                            title = m.name,
+                            subtitle = listOfNotNull(
+                                humanize(m.role.ifBlank { m.component }),
+                                m.server.takeIf { it.isNotBlank() },
+                                m.cpu.latest()?.let { "CPU %.2f".format(it) },
+                                m.memoryMi.latest()?.let { mib(it) },
+                                m.lagSeconds.latest()?.let { "lag %.1fs".format(it) },
+                            ).joinToString(" · "),
+                            leading = { StatusDot(if (m.cpu.latest() != null) "running" else "unknown") },
+                            divider = i < a.members.lastIndex,
+                        )
+                    }
+                }
+            }
+            item { Footnote("Sampled about every 30 seconds. Numbers are the newest sample, lines the whole range.") }
         }
     }
+}
+
+/** A whole number for counts, or one decimal for rates; "—" when nothing was measured. */
+private fun num(v: Double?, decimals: Int = 0): String = when {
+    v == null -> "—"
+    decimals == 0 -> "%,d".format(v.toLong())
+    else -> "%.${decimals}f".format(v)
+}
+
+@Composable
+private fun SeriesLine(values: Series?, color: Color) {
+    if (values != null && values.count { it != null } > 1) Sparkline(values, color = color)
 }
 
 // ── Settings ───────────────────────────────────────────────────────────

@@ -146,7 +146,7 @@ private fun TeamBackupsScreen() {
                 history.take(15).forEachIndexed { i, r ->
                     val status = r.str("status") ?: if (r.bool("ok") == true) "succeeded" else "unknown"
                     ListRow(
-                        title = r.str("target") ?: r.str("destination") ?: humanize(r.str("kind") ?: "Backup"),
+                        title = r.str("label")?.takeIf { it.isNotBlank() } ?: humanize(r.str("kind") ?: "Backup"),
                         subtitle = listOfNotNull(
                             humanize(status),
                             r.long("createdAt")?.let { ago(it) },
