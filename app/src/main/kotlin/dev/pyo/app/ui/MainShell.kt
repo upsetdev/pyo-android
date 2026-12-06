@@ -1,5 +1,7 @@
 package dev.pyo.app.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
@@ -119,7 +121,17 @@ fun MainShell(session: Session, accounts: Accounts, onAddAccount: () -> Unit) {
                     snapshot == null -> Loading()
                     snapshot!!.teams.isEmpty() -> Empty("No teams", "This account isn't in any team on ${session.account.label}.")
                     else -> {
-                        NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.fillMaxSize()) {
+                        // Screens swap at once. The default fade and slide reads
+                        // as lag on a phone, especially between tabs.
+                        NavHost(
+                            nav,
+                            startDestination = Routes.HOME,
+                            modifier = Modifier.fillMaxSize(),
+                            enterTransition = { EnterTransition.None },
+                            exitTransition = { ExitTransition.None },
+                            popEnterTransition = { EnterTransition.None },
+                            popExitTransition = { ExitTransition.None },
+                        ) {
                             homeGraph()
                             projectsGraph()
                             databasesGraph()
