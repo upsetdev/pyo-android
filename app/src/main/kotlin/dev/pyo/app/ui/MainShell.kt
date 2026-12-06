@@ -49,6 +49,7 @@ import dev.pyo.app.ui.components.LocalSession
 import dev.pyo.app.ui.components.LocalSnackbar
 import dev.pyo.app.ui.components.Loading
 import dev.pyo.app.ui.components.Notice
+import dev.pyo.app.ui.analytics.analyticsGraph
 import dev.pyo.app.ui.databases.databasesGraph
 import dev.pyo.app.ui.home.homeGraph
 import dev.pyo.app.ui.infra.infraGraph
@@ -63,7 +64,7 @@ import kotlinx.coroutines.launch
 enum class Tab(val route: String, val label: String, val icon: () -> ImageVector, val openIcon: () -> ImageVector) {
     Home(Routes.HOME, "Home", { Ph.House }, { Ph.HouseFill }),
     Projects(Routes.PROJECTS, "Projects", { Marks.Project }, { Marks.ProjectFill }),
-    Databases(Routes.DATABASES, "Databases", { Ph.Database }, { Ph.DatabaseFill }),
+    Analytics(Routes.ANALYTICS, "Analytics", { Ph.ChartLineUp }, { Ph.ChartLineUpFill }),
     Infra(Routes.INFRA, "Servers", { Ph.HardDrives }, { Ph.HardDrivesFill }),
     More(Routes.MORE, "More", { Ph.DotsThreeCircle }, { Ph.DotsThreeCircleFill }),
 }
@@ -122,6 +123,7 @@ fun MainShell(session: Session, accounts: Accounts, onAddAccount: () -> Unit) {
                             homeGraph()
                             projectsGraph()
                             databasesGraph()
+                            analyticsGraph()
                             infraGraph()
                             moreGraph(accounts = accounts, onAddAccount = onAddAccount)
                         }

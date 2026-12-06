@@ -42,6 +42,9 @@ val moreSections: List<Pair<String, List<MoreEntry>>> = listOf(
         MoreEntry("Teams", Ph.UsersThree, MoreRoutes.TEAMS),
         MoreEntry("Activity", Ph.ListBullets, Routes.ACTIVITY),
     ),
+    "Data" to listOf(
+        MoreEntry("Databases", Ph.Database, Routes.DATABASES),
+    ),
     "Other platforms" to listOf(
         MoreEntry("Vercel", Ph.Cloud, VercelRoutes.HOME),
     ),

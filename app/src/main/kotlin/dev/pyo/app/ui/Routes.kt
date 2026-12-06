@@ -13,6 +13,7 @@ object Routes {
     const val HOME = "home"
     const val PROJECTS = "projects"
     const val DATABASES = "databases"
+    const val ANALYTICS = "analytics"
     const val INFRA = "infra"
     const val MORE = "more"
 

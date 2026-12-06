@@ -7,6 +7,7 @@ import dev.pyo.app.ui.components.deployTitle
 import dev.pyo.app.ui.services.ServiceTraffic
 import dev.pyo.app.ui.services.compact
 import dev.pyo.app.ui.services.trafficHealth
+import dev.pyo.app.ui.services.trafficTotals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -55,5 +56,21 @@ class TrafficTest {
             """{"uid":"dpl_abc","name":"landing","url":"landing-abc.vercel.app","state":"READY","meta":{"githubCommitMessage":"Update hero image\n\nmore","githubPrId":12}}""",
         )
         assertEquals("Update hero image", v.title)
+    }
+
+    @Test
+    fun totalsComeFromEachServerWhenTheRegionSaysZero() {
+        // As Pyo 0.53 sends it: the servers' counts are right, the region's are 0.
+        val t = traffic(
+            """{"statsAvailable":true,"regions":[{"name":"Frankfurt",
+              "servers":[{"name":"server-1","publicTraffic":true,"stats":{"requests":120000,"errors":300,"p95Ms":140.0}},
+                         {"name":"server-2","publicTraffic":true,"stats":{"requests":62000,"errors":100,"p95Ms":180.5}}],
+              "replicas":[{"name":"web-1","server":"server-1","ready":true}],
+              "stats":{"requests":0,"errors":0,"avgMs":0.0,"p95Ms":180.5},"series":[1000,2000]}]}""",
+        )
+        val (requests, errors, p95) = trafficTotals(t)
+        assertEquals(182000L, requests)
+        assertEquals(400L, errors)
+        assertEquals(180.5, p95!!, 0.0)
     }
 }

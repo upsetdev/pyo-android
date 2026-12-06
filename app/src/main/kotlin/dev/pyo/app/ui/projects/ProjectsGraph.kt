@@ -240,7 +240,15 @@ private fun ServiceScreen(id: String) {
                 Field("Replicas", if (cron) "Runs ${s.schedule.orEmpty()} (UTC)" else "${s.runtime.readyReplicas} of ${s.runtime.desired ?: s.replicas} ready")
                 Field("Restarts", s.runtime.restarts.toString())
                 Field("Source", sourceLabel(s), mono = true)
-                ListRow(title = "Logs", icon = Ph.Terminal, chevron = true, divider = false, onClick = { nav.navigate(Routes.serviceLogs(s.id)) })
+                ListRow(title = "Logs", icon = Ph.Terminal, chevron = true, divider = s.domains.isNotEmpty(), onClick = { nav.navigate(Routes.serviceLogs(s.id)) })
+                if (s.domains.isNotEmpty()) ListRow(
+                    title = "Analytics",
+                    subtitle = "Visitors, pages, referrers and locations",
+                    icon = Ph.ChartLineUp,
+                    chevron = true,
+                    divider = false,
+                    onClick = { nav.navigate(dev.pyo.app.ui.analytics.AnalyticsRoutes.service(s.id)) },
+                )
             }
         }
         if (s.domains.isNotEmpty()) item {

@@ -75,7 +75,12 @@ data class TrafficServer(
     val ipv6: String? = null,
     val ready: Boolean = true,
     val publicTraffic: Boolean = false,
+    /** This server's own requests over the stats window. */
+    val stats: TrafficServerStats? = null,
 )
+
+@Serializable
+data class TrafficServerStats(val requests: Long = 0, val errors: Long = 0, val p95Ms: Double = 0.0)
 
 @Serializable
 data class TrafficReplica(val name: String = "", val server: String = "", val ready: Boolean = false)
@@ -111,6 +116,24 @@ fun trafficHealth(t: ServiceTraffic): Pair<String, String> {
         notReady > 0 -> "pending" to "$notReady replica${if (notReady == 1) "" else "s"} not ready"
         else -> "running" to "All good"
     }
+}
+
+/**
+ * Requests, server errors and the worst p95 over the stats window. Added
+ * up from each server's own numbers: Pyo up to 0.53 sends a region's
+ * totals as 0 (it reads the servers' decimal counts as whole numbers), but
+ * each server's numbers are right. Uses the region's when they're higher.
+ */
+fun trafficTotals(t: ServiceTraffic): Triple<Long, Long, Double?> {
+    val servers = t.regions.flatMap { it.servers }.mapNotNull { it.stats }
+    val byServer = servers.sumOf { it.requests }
+    val byRegion = t.regions.sumOf { it.stats?.requests ?: 0 }
+    val useServers = byServer >= byRegion
+    val requests = if (useServers) byServer else byRegion
+    val errors = if (useServers) servers.sumOf { it.errors } else t.regions.sumOf { it.stats?.errors ?: 0 }
+    val p95 = (if (useServers) servers.filter { it.requests > 0 }.map { it.p95Ms } else t.regions.mapNotNull { it.stats?.takeIf { s -> s.requests > 0 }?.p95Ms })
+        .maxOrNull()
+    return Triple(requests, errors, p95)
 }
 
 /** 182000 → "182k". */
@@ -379,9 +402,7 @@ private fun Numbers(t: ServiceTraffic) {
         )
         return
     }
-    val requests = t.regions.sumOf { it.stats?.requests ?: 0 }
-    val errors = t.regions.sumOf { it.stats?.errors ?: 0 }
-    val p95 = t.regions.mapNotNull { it.stats?.takeIf { s -> s.requests > 0 }?.p95Ms }.maxOrNull()
+    val (requests, errors, p95) = trafficTotals(t)
     val rate = if (requests > 0) errors.toDouble() / requests else 0.0
     val series = t.regions.mapNotNull { it.series }.takeIf { it.isNotEmpty() }?.let { all ->
         List(all.maxOf { it.size }) { i -> all.sumOf { it.getOrElse(i) { 0.0 } } }
