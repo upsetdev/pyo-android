@@ -83,7 +83,7 @@ private fun InfraScreen() {
     val snap = snapshot()
     val team = teamId()
     val clusters = snap.clusters.filter { it.teamId == team }.sortedBy { it.name.lowercase() }
-    Screen(title = "", titleContent = { TeamSwitcher() }) {
+    Screen(title = "", onBack = { nav.popBackStack() }, titleContent = { TeamSwitcher() }) {
         if (clusters.isEmpty()) item {
             Section("Clusters") {
                 Empty("No clusters yet", "A cluster is a set of servers that run your services. Add one on the dashboard first.")

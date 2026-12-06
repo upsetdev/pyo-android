@@ -101,7 +101,6 @@ private fun DatabasesScreen() {
     val dbs = snap.databases(team)
     Screen(
         title = "",
-        onBack = { nav.popBackStack() },
         titleContent = { TeamSwitcher() },
         actions = {
             IconButton(onClick = { nav.navigate(DatabaseRoutes.new("postgres")) }) {

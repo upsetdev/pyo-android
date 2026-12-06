@@ -66,8 +66,8 @@ import kotlinx.coroutines.launch
 enum class Tab(val route: String, val label: String, val icon: () -> ImageVector, val openIcon: () -> ImageVector) {
     Home(Routes.HOME, "Home", { Ph.House }, { Ph.HouseFill }),
     Projects(Routes.PROJECTS, "Projects", { Marks.Project }, { Marks.ProjectFill }),
+    Databases(Routes.DATABASES, "Databases", { Ph.Database }, { Ph.DatabaseFill }),
     Analytics(Routes.ANALYTICS, "Analytics", { Ph.ChartLineUp }, { Ph.ChartLineUpFill }),
-    Infra(Routes.INFRA, "Servers", { Ph.HardDrives }, { Ph.HardDrivesFill }),
     More(Routes.MORE, "More", { Ph.DotsThreeCircle }, { Ph.DotsThreeCircleFill }),
 }
 
