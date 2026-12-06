@@ -11,6 +11,9 @@ The Android app for [Pyo](https://pyo.dev). Kotlin and Jetpack Compose.
 
 - Sign in to Pyo Cloud or a self-hosted Pyo with its URL. Keys are stored
   encrypted with the Android Keystore. Several accounts can be signed in.
+- Home: the team's status, deploys today, the last 24 hours of traffic as
+  visitors, requests, errors and p95, anything that needs attention, and the
+  projects as cards or a list.
 - Projects and services: deploy, restart, stop, scale, logs, deployment
   pages, rollback. Rollback asks for the phone's fingerprint, face or screen
   lock. Without a screen lock, rollback is refused.
@@ -19,8 +22,8 @@ The Android app for [Pyo](https://pyo.dev). Kotlin and Jetpack Compose.
 - Databases and storage: Postgres, MySQL and KV databases, backups and
   restore, extensions, logs, analytics, team backups, volumes, images and the
   registry.
-- Servers: clusters, servers, placement, maintenance, removal, and a join
-  command for a new server.
+- Clusters and servers, under More: clusters, servers, placement,
+  maintenance, removal, and a join command for a new server.
 - Members and teams: invite, change roles, remove, create and rename teams.
 - Failed deploys: a background check runs about every 15 minutes and posts a
   notification for each new failure. Tapping it opens the deployment.
