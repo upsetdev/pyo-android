@@ -2,6 +2,7 @@ package dev.pyo.app.ui.welcome
 
 import dev.pyo.app.ui.icons.Marks
 import dev.pyo.app.ui.theme.PyoFonts
+import dev.pyo.app.ui.components.PyoTextField
 import dev.pyo.app.ui.components.SecondaryButton
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -33,8 +34,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -154,23 +153,13 @@ fun WelcomeScreen(onSignedIn: suspend (Account) -> Unit, onCancel: (() -> Unit)?
             HorizontalDivider(Modifier.weight(1f), color = PyoColors.Border)
         }
 
-        // The label says what the field is for. It moves up when the field is
-        // tapped, and the example address shows in its place.
-        OutlinedTextField(
+        PyoTextField(
             value = address,
             onValueChange = { address = it; error = null },
-            label = { Text("Self-hosted Pyo address") },
-            placeholder = { Text("pyo.example.com", color = PyoColors.Faint) },
-            singleLine = true,
+            label = "Self-hosted Pyo address",
+            placeholder = "pyo.example.com",
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
             keyboardActions = KeyboardActions(onGo = { go() }),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedBorderColor = PyoColors.Border,
-                focusedBorderColor = PyoColors.Blue,
-                unfocusedLabelColor = PyoColors.Muted,
-                focusedLabelColor = PyoColors.Info,
-            ),
-            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(12.dp))
         SecondaryButton(

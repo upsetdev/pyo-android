@@ -22,7 +22,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import dev.pyo.app.data.PyoException
 import dev.pyo.app.ui.Routes
 import dev.pyo.app.ui.components.ListRow
+import dev.pyo.app.ui.components.PyoTextField
 import dev.pyo.app.ui.components.LocalSession
 import dev.pyo.app.ui.components.LocalSnackbar
 import dev.pyo.app.ui.enc
@@ -161,15 +161,14 @@ fun DbField(
     secret: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedTextField(
+    PyoTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(label) },
-        placeholder = placeholder?.let { { Text(it) } },
-        singleLine = true,
+        label = label,
+        placeholder = placeholder,
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
     )
 }
 
