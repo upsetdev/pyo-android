@@ -3,6 +3,7 @@ package dev.pyo.app
 import dev.pyo.app.data.SignIn
 import dev.pyo.app.ui.components.ago
 import dev.pyo.app.ui.components.humanize
+import dev.pyo.app.ui.infra.k3sVersion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -16,6 +17,12 @@ class FormatTest {
         assertEquals("https://pyo.example.com:8443", SignIn.normalize("pyo.example.com:8443"))
         assertNull(SignIn.normalize(""))
         assertNull(SignIn.normalize("   "))
+    }
+
+    @Test
+    fun clusterVersionsDropTheBuildSuffix() {
+        assertEquals("v1.36.5", k3sVersion("v1.36.5+k3s1"))
+        assertEquals("v1.36.5", k3sVersion("v1.36.5"))
     }
 
     @Test

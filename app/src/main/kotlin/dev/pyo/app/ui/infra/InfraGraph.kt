@@ -77,6 +77,12 @@ fun NavGraphBuilder.infraGraph() {
 
 private fun clusterStatus(c: Cluster): String = c.status.ifBlank { "unknown" }
 
+/**
+ * A cluster's version is its k3s version, not Pyo's. Shown as the dashboard
+ * shows it, without the build suffix: "v1.36.5+k3s1" → "v1.36.5".
+ */
+internal fun k3sVersion(version: String): String = version.replace(Regex("""\+k3s\d+$"""), "")
+
 @Composable
 private fun InfraScreen() {
     val nav = LocalNav.current
@@ -95,7 +101,7 @@ private fun InfraScreen() {
                     val servers = snap.servers.filter { it.clusterId == c.id }
                     ListRow(
                         title = humanize(clusterStatus(c)),
-                        subtitle = listOf(plural(servers.size, "server"), c.location, c.version.takeIf { it.isNotBlank() }?.let { "Pyo $it" })
+                        subtitle = listOf(plural(servers.size, "server"), c.location, c.version.takeIf { it.isNotBlank() }?.let { "k3s ${k3sVersion(it)}" })
                             .filterNotNull().filter { it.isNotBlank() }.joinToString(" · "),
                         leading = { StatusDot(clusterStatus(c)) },
                         chevron = true,
@@ -127,7 +133,7 @@ private fun ClusterScreen(id: String) {
             Section("Cluster") {
                 Field("Status", humanize(clusterStatus(c)))
                 Field("Location", c.location.ifBlank { "Not set" })
-                if (c.version.isNotBlank()) Field("Pyo", c.version)
+                if (c.version.isNotBlank()) Field("k3s", k3sVersion(c.version))
                 Field("Servers", plural(servers.size, "server"), divider = c.description.isNotBlank())
                 if (c.description.isNotBlank()) Field("About", c.description, divider = false)
             }
