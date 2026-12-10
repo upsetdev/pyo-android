@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,11 +42,13 @@ fun TeamSwitcher() {
             }
             Icon(Ph.CaretUpDown, "Switch team", tint = PyoColors.Faint, modifier = Modifier.padding(start = 4.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = PyoColors.CardRaised) {
+        PyoMenu(expanded = open, onDismiss = { open = false }) {
+            PyoMenuLabel("Teams")
             snap.teams.forEach { t ->
-                DropdownMenuItem(
-                    text = { Text(t.name) },
-                    trailingIcon = { if (t.id == current) Icon(Ph.Check, null, tint = PyoColors.Text) },
+                PyoMenuItem(
+                    text = t.name,
+                    leading = { TeamAvatar(t.name) },
+                    current = t.id == current,
                     onClick = {
                         open = false
                         scope.launch { session.openTeam(t.id) }
