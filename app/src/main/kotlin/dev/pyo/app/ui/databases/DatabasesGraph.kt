@@ -47,6 +47,7 @@ import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
 import dev.pyo.app.ui.components.ListRow
+import dev.pyo.app.ui.components.Tone
 import dev.pyo.app.ui.components.Loading
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.LocalSession
@@ -146,12 +147,12 @@ private fun DatabaseRow(snap: dev.pyo.app.data.Snapshot, d: Db, divider: Boolean
     val cluster = snap.cluster(d.clusterId)?.name
     ListRow(
         title = d.name,
-        subtitle = listOfNotNull(
+        tags = listOfNotNull(
             d.version.takeIf { it.isNotBlank() },
-            humanize(d.size),
+            humanize(d.size).takeIf { it.isNotBlank() },
             if (d.instances > 1) plural(d.instances, "instance") else "Single server",
             cluster,
-        ).joinToString(" · "),
+        ).map { it to Tone.Neutral }.ifEmpty { null },
         leading = { StatusDot(dbStatusColor(d)) },
         trailing = { if (d.state == "deleting") Tag("Deleting") },
         chevron = true,
@@ -400,7 +401,7 @@ private fun DatabaseScreen(id: String) {
                 d.members.forEachIndexed { i, m ->
                     ListRow(
                         title = m.name,
-                        subtitle = listOf(humanize(m.role), m.server).filter { it.isNotBlank() }.joinToString(" · "),
+                        tags = listOf(humanize(m.role), m.server).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         leading = { StatusDot(if (m.ready) "running" else "pending") },
                         divider = i < d.members.lastIndex,
                     )

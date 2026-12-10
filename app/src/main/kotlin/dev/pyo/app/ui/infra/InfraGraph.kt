@@ -30,6 +30,7 @@ import dev.pyo.app.ui.components.Code
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
 import dev.pyo.app.ui.components.ListRow
+import dev.pyo.app.ui.components.Tone
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.Notice
 import dev.pyo.app.ui.components.Screen
@@ -101,8 +102,11 @@ private fun InfraScreen() {
                     val servers = snap.servers.filter { it.clusterId == c.id }
                     ListRow(
                         title = humanize(clusterStatus(c)),
-                        subtitle = listOf(plural(servers.size, "server"), c.location, c.version.takeIf { it.isNotBlank() }?.let { "k3s ${k3sVersion(it)}" })
-                            .filterNotNull().filter { it.isNotBlank() }.joinToString(" · "),
+                        tags = listOfNotNull(
+                            plural(servers.size, "server"),
+                            c.location.takeIf { it.isNotBlank() },
+                            c.version.takeIf { it.isNotBlank() }?.let { "k3s ${k3sVersion(it)}" },
+                        ).map { it to Tone.Neutral }.ifEmpty { null },
                         leading = { StatusDot(clusterStatus(c)) },
                         chevron = true,
                         divider = false,
@@ -144,11 +148,11 @@ private fun ClusterScreen(id: String) {
                 servers.forEachIndexed { i, s ->
                     ListRow(
                         title = s.name.ifBlank { "Unnamed server" },
-                        subtitle = listOf(
-                            s.roles.takeIf { it.isNotEmpty() }?.joinToString(", ") { humanize(it) },
-                            s.location,
-                            s.arch.takeIf { it.isNotBlank() },
-                        ).filterNotNull().filter { it.isNotBlank() }.joinToString(" · "),
+                        tags = buildList {
+                            s.roles.forEach { add(humanize(it) to Tone.Neutral) }
+                            s.location?.takeIf { it.isNotBlank() }?.let { add(it to Tone.Neutral) }
+                            s.arch.takeIf { it.isNotBlank() }?.let { add(it to Tone.Neutral) }
+                        }.ifEmpty { null },
                         leading = { StatusDot(serverState(s)) },
                         trailing = {
                             if (s.maintenance) Tag("Maintenance")

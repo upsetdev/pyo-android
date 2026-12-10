@@ -6,6 +6,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import dev.pyo.app.data.Project
+import dev.pyo.app.data.Snapshot
+import dev.pyo.app.ui.analytics.flag
+import dev.pyo.app.ui.components.CountTag
+import dev.pyo.app.ui.components.Tone
+import dev.pyo.app.ui.components.statusColor
+import dev.pyo.app.ui.icons.Marks
 import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.PyoDialog
 import dev.pyo.app.ui.components.PyoGhostButton
@@ -24,7 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -92,25 +104,139 @@ private fun ProjectsScreen() {
     val projects = snap.projects.filter { it.teamId == team }.sortedBy { it.name.lowercase() }
     Screen(title = "", titleContent = { TeamSwitcher() }, actions = projectActions()) {
         item {
-            Section("Projects") {
-                if (projects.isEmpty()) Empty("No projects yet", "Create one in the dashboard, or deploy with the pyo CLI.")
-                projects.forEachIndexed { i, p ->
-                    val services = snap.servicesOf(p.id)
-                    val failing = services.count { it.status in setOf("failed", "degraded") }
-                    ListRow(
-                        title = p.name,
-                        subtitle = buildString {
-                            append(plural(services.size, "service"))
-                            if (failing > 0) append(" · $failing failing")
-                            if (p.description.isNotBlank()) append(" · ${p.description}")
-                        },
-                        leading = { StatusDot(if (failing > 0) "failed" else if (services.isEmpty()) "unknown" else "running") },
-                        chevron = true,
-                        divider = i < projects.lastIndex,
-                        onClick = { nav.navigate(Routes.project(p.id)) },
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().height(20.dp).padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Projects", style = MaterialTheme.typography.labelMedium, color = PyoColors.Muted)
+                    if (projects.isNotEmpty()) CountTag(projects.size, Modifier.padding(start = 7.dp))
+                }
+                if (projects.isEmpty()) {
+                    Section { Empty("No projects yet", "Create one in the dashboard, or deploy with the pyo CLI.") }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        projects.forEach { p -> ProjectListCard(snap, p) }
+                    }
                 }
             }
+        }
+    }
+}
+
+private val BrokenStatuses = setOf("failed", "degraded")
+
+/** Where a project's services run, as flags. */
+private fun placeFlags(snap: Snapshot, projectId: String): String {
+    val services = snap.servicesOf(projectId)
+    val clusterIds = services.map { it.clusterId }.toSet()
+    val fromServers = snap.servers.filter { it.clusterId in clusterIds }.mapNotNull { countryCode(it.location) }
+    val codes = if (fromServers.isNotEmpty()) fromServers else services.mapNotNull { countryCode(snap.cluster(it.clusterId)?.location) }
+    return codes.distinct().joinToString(" ") { flag(it) }
+}
+
+private fun countryCode(location: String?): String? {
+    val code = location?.substringAfterLast(',')?.trim()?.uppercase().orEmpty()
+    return code.takeIf { it.length == 2 && it.all(Char::isLetter) }
+}
+
+/** A project as a card: mark, name, its address, its services by name, and when it last deployed. */
+@Composable
+private fun ProjectListCard(snap: Snapshot, p: Project) {
+    val nav = LocalNav.current
+    val services = snap.servicesOf(p.id)
+    val failing = services.count { it.status in BrokenStatuses }
+    val state = when {
+        services.isEmpty() -> "unknown"
+        failing > 0 -> "failed"
+        else -> "running"
+    }
+    val stateText = when {
+        services.isEmpty() -> "No services"
+        failing > 0 -> "$failing failing"
+        else -> "All running"
+    }
+    val host = services.flatMap { it.domains }.firstOrNull { it.hostname.isNotBlank() }?.hostname
+    val latest = services.flatMap { snap.deploymentsOf(it.id) }.maxByOrNull { it.createdAt }
+    val shape = RoundedCornerShape(16.dp)
+    val kinds = services.mapNotNull { it.source.str("type") }.distinct()
+    val mark = when {
+        kinds.size == 1 && kinds[0] == "git" -> Marks.GitHub
+        kinds.size == 1 && kinds[0] == "image" -> Ph.Package
+        kinds.size == 1 && kinds[0] == "upload" -> Ph.Folder
+        else -> Marks.Project
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(PyoColors.Card)
+            .border(1.dp, if (failing > 0) PyoColors.Red.copy(alpha = 0.3f) else PyoColors.Border, shape)
+            .clickable { nav.navigate(Routes.project(p.id)) }
+            .padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(mark, size = 36)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    p.name,
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp),
+                    color = PyoColors.Text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (host != null) Text(
+                    host,
+                    fontFamily = PyoFonts.Mono,
+                    fontSize = 12.sp,
+                    color = PyoColors.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StatusDot(state, 7)
+                Spacer(Modifier.width(6.dp))
+                Text(stateText, style = MaterialTheme.typography.bodySmall, color = statusColor(state), maxLines = 1)
+            }
+        }
+        if (services.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                services.forEach { svc ->
+                    Row(
+                        Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(PyoColors.Accent).padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(statusColor(svc.status)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(svc.name, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = PyoColors.Text, maxLines = 1)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        androidx.compose.material3.HorizontalDivider(color = PyoColors.Border, thickness = 1.dp)
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(plural(services.size, "service"), style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)
+            val whenText = when {
+                latest != null -> ago(latest.createdAt)
+                p.updatedAt > 0 -> ago(p.updatedAt)
+                else -> ""
+            }
+            if (whenText.isNotEmpty()) Text(
+                "${if (latest != null) "Deployed" else "Updated"} $whenText",
+                style = MaterialTheme.typography.bodySmall,
+                color = PyoColors.Muted,
+                modifier = Modifier.padding(start = 14.dp),
+            )
+            val flags = placeFlags(snap, p.id)
+            if (flags.isNotEmpty()) Text(
+                flags,
+                fontSize = 13.sp,
+                letterSpacing = 2.sp,
+                modifier = Modifier.weight(1f),
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            )
         }
     }
 }
@@ -126,15 +252,50 @@ private fun ProjectScreen(id: String) {
     }
     val services = snap.servicesOf(id).sortedBy { it.name.lowercase() }
     val deployments = snap.deployments.filter { it.projectId == id }.sortedByDescending { it.createdAt }.take(5)
-    Screen(title = project.name, subtitle = project.description.ifBlank { null }, onBack = { nav.popBackStack() }) {
+    val bad = services.count { it.status in BrokenStatuses } > 0
+    val clusterName = services.firstOrNull()?.clusterId?.let { snap.cluster(it)?.name }
+    Screen(title = project.name, onBack = { nav.popBackStack() }) {
         item {
-            Section("Services") {
-                if (services.isEmpty()) Empty("No services yet")
-                services.forEachIndexed { i, s -> ServiceRow(s, divider = i < services.lastIndex) }
+            Row(
+                Modifier.padding(horizontal = 4.dp).horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StatusDot(if (bad) "failed" else "running", 7)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        if (bad) "Needs attention" else "All running",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = PyoColors.Text,
+                        maxLines = 1,
+                    )
+                }
+                if (services.isNotEmpty()) Tag(plural(services.size, "service"))
+                if (!clusterName.isNullOrBlank()) Tag(clusterName)
+                val flags = placeFlags(snap, id)
+                if (flags.isNotEmpty()) Text(flags, fontSize = 13.sp, letterSpacing = 2.sp)
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Services",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = PyoColors.Muted,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+                if (services.isEmpty()) {
+                    Section { Empty("No services yet") }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        services.forEach { svc -> ServiceCard(snap, svc) }
+                    }
+                }
             }
         }
         if (deployments.isNotEmpty()) item {
-            Section("Recent deployments") {
+            Section("Recent deployments", count = deployments.size) {
                 deployments.forEachIndexed { i, d -> DeploymentRow(snap, d, divider = i < deployments.lastIndex) }
             }
         }
@@ -147,21 +308,73 @@ private fun ProjectScreen(id: String) {
     }
 }
 
+/** A service as a card: kind, name, address, state, then replicas, CPU, memory and its last deploy. */
 @Composable
-fun ServiceRow(s: Service, divider: Boolean = true) {
+private fun ServiceCard(snap: Snapshot, s: Service) {
     val nav = LocalNav.current
-    ListRow(
-        title = s.name,
-        subtitle = listOfNotNull(
-            humanize(s.status),
-            s.domains.firstOrNull()?.hostname,
-            if (s.workloadKind == "CronJob") s.schedule else "${s.runtime.readyReplicas} of ${s.replicas} ready",
-        ).joinToString(" · "),
-        leading = { StatusDot(s.status) },
-        chevron = true,
-        divider = divider,
-        onClick = { nav.navigate(Routes.service(s.id)) },
+    val cron = s.workloadKind == "CronJob"
+    val primary = s.domains.firstOrNull()
+    val latest = snap.deploymentsOf(s.id).firstOrNull()
+    val shape = RoundedCornerShape(16.dp)
+    val cpu = "%.2f".format(s.runtime.cpuMillis / 1000.0).trimEnd('0').trimEnd('.')
+    val cells = listOf(
+        (if (cron) (s.schedule ?: "—") else "${s.runtime.readyReplicas}/${s.runtime.desired ?: s.replicas}") to if (cron) "schedule" else "replicas",
+        cpu to "vCPU",
+        mib(s.runtime.memoryMi) to "memory",
+        (latest?.createdAt?.let { ago(it).removeSuffix(" ago") } ?: "—") to "since deploy",
     )
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(PyoColors.Card).border(1.dp, PyoColors.Border, shape)
+            .clickable { nav.navigate(Routes.service(s.id)) }
+            .padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(
+                if (cron) Ph.Timer else if (primary != null) Ph.Globe else Ph.Cube,
+                size = 40,
+                tint = PyoColors.Text.copy(alpha = 0.85f),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        s.name,
+                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp),
+                        color = PyoColors.Text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (primary == null) Tag("Internal", modifier = Modifier.padding(start = 8.dp))
+                }
+                val hostLine = primary?.hostname ?: snap.cluster(s.clusterId)?.name
+                if (!hostLine.isNullOrBlank()) Text(
+                    hostLine,
+                    fontFamily = PyoFonts.Mono,
+                    fontSize = 12.sp,
+                    color = PyoColors.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StatusDot(s.status)
+                Spacer(Modifier.width(6.dp))
+                Text(humanize(s.status), style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium), color = statusColor(s.status), maxLines = 1)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        androidx.compose.material3.HorizontalDivider(color = PyoColors.Border, thickness = 1.dp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            cells.forEachIndexed { index, (value, label) ->
+                if (index > 0) Box(Modifier.width(1.dp).height(28.dp).background(PyoColors.Border))
+                Column(Modifier.weight(1f).padding(start = if (index == 0) 0.dp else 12.dp, top = 6.dp, bottom = 2.dp)) {
+                    Text(value, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp), color = PyoColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(label, style = MaterialTheme.typography.labelSmall, color = PyoColors.Muted, maxLines = 1)
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -257,7 +470,11 @@ private fun ServiceScreen(id: String) {
                 s.domains.forEachIndexed { i, d ->
                     ListRow(
                         title = d.hostname,
-                        subtitle = listOfNotNull(humanize(d.status), "Certificate ${humanize(d.tls).lowercase()}", d.error).joinToString(" · "),
+                        tags = listOfNotNull(
+                            humanize(d.status).takeIf { it.isNotBlank() }?.let { it to Tone.Neutral },
+                            "Certificate ${humanize(d.tls).lowercase()}".takeIf { d.tls.isNotBlank() }?.let { it to Tone.Neutral },
+                            d.error?.takeIf { it.isNotBlank() }?.let { it to Tone.Danger },
+                        ).ifEmpty { null },
                         icon = Ph.Globe,
                         divider = i < s.domains.lastIndex,
                         onClick = { uri.openUri("https://${d.hostname}") },

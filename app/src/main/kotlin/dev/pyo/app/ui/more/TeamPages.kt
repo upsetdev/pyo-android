@@ -30,6 +30,7 @@ import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
 import dev.pyo.app.ui.components.ListRow
+import dev.pyo.app.ui.components.Tone
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.Notice
 import dev.pyo.app.ui.components.Screen
@@ -88,11 +89,11 @@ private fun MembersScreen() {
                     val pending = m.status != "active"
                     ListRow(
                         title = m.name.ifBlank { m.email },
-                        subtitle = listOfNotNull(
+                        tags = listOfNotNull(
                             m.email.takeIf { m.name.isNotBlank() && it.isNotBlank() },
                             humanize(m.role),
                             if (pending) "Invite pending" else m.joinedAt.takeIf { it > 0 }?.let { "Joined ${ago(it)}" },
-                        ).joinToString(" · "),
+                        ).map { it to Tone.Neutral }.ifEmpty { null },
                         leading = { StatusDot(if (pending) "pending" else "running") },
                         chevron = admin,
                         divider = i < members.lastIndex,

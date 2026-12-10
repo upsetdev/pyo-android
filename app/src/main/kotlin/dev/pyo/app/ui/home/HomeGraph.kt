@@ -56,6 +56,8 @@ import dev.pyo.app.ui.analytics.change
 import dev.pyo.app.ui.analytics.ms
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.ListRow
+import dev.pyo.app.ui.components.CountTag
+import dev.pyo.app.ui.components.Tone
 import dev.pyo.app.ui.components.Loading
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.LocalSession
@@ -194,7 +196,7 @@ private fun Hero(
     val sub = buildList {
         if (projects > 0) add(plural(projects, "project"))
         if (servers > 0) add(if (online == servers) "${plural(servers, "server")} online" else "$online of $servers servers online")
-    }.joinToString(" · ")
+    }
     val shape = RoundedCornerShape(16.dp)
 
     Column(
@@ -217,8 +219,15 @@ private fun Hero(
         Spacer(Modifier.height(5.dp))
         Text(title, fontSize = 25.sp, fontWeight = FontWeight.SemiBold, lineHeight = 27.sp, letterSpacing = (-0.6).sp)
         if (sub.isNotEmpty()) {
-            Spacer(Modifier.height(3.dp))
-            Text(sub, fontSize = 12.5.sp, color = PyoColors.Muted)
+            Row(Modifier.padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                sub.forEach { part ->
+                    Box(
+                        Modifier.clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                    ) {
+                        Text(part, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
+                    }
+                }
+            }
         }
         if (services > 0) {
             HorizontalDivider(Modifier.padding(top = 15.dp), color = PyoColors.Border, thickness = 1.dp)
@@ -457,12 +466,9 @@ private fun ProjectsSection(
             Modifier.fillMaxWidth().heightIn(min = 24.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                if (projects.isEmpty()) "Projects" else "Projects · ${projects.size}",
-                style = MaterialTheme.typography.labelMedium,
-                color = PyoColors.Muted,
-                modifier = Modifier.weight(1f),
-            )
+            Text("Projects", style = MaterialTheme.typography.labelMedium, color = PyoColors.Muted)
+            if (projects.isNotEmpty()) CountTag(projects.size, Modifier.padding(start = 7.dp))
+            Spacer(Modifier.weight(1f))
             ViewToggle(grid, onGrid)
         }
         Spacer(Modifier.height(8.dp))
@@ -606,19 +612,26 @@ private fun ViewToggleItem(icon: androidx.compose.ui.graphics.vector.ImageVector
 
 // ── Deployment and activity rows, shared with other screens ─────────────
 
+/** The tag tone a status word takes. */
+private fun toneForStatus(status: String): Tone = when (status.lowercase()) {
+    "running", "ready", "succeeded", "active", "issued", "success", "healthy", "connected", "ok" -> Tone.Success
+    "failed", "error", "unreachable", "not_ready", "failure", "degraded" -> Tone.Danger
+    else -> Tone.Neutral
+}
+
 /** A deployment in a list: its service, status, revision and when. */
 @Composable
 fun DeploymentRow(snap: Snapshot, d: Deployment, divider: Boolean = true, showService: Boolean = true) {
     val nav = LocalNav.current
     val service = snap.service(d.serviceId)
-    val what = listOfNotNull(
-        humanize(d.status),
-        d.revisionLabel.ifBlank { d.revision.take(7) }.ifBlank { null },
-        humanize(d.trigger),
-    ).joinToString(" · ")
+    val tags = listOfNotNull(
+        humanize(d.status).takeIf { it.isNotBlank() }?.let { it to toneForStatus(d.status) },
+        d.revisionLabel.ifBlank { d.revision.take(7) }.ifBlank { null }?.let { it to Tone.Neutral },
+        humanize(d.trigger).takeIf { it.isNotBlank() }?.let { it to Tone.Neutral },
+    ).ifEmpty { null }
     ListRow(
         title = if (showService) service?.name ?: "Deleted service" else deployTitle(d),
-        subtitle = what,
+        tags = tags,
         leading = { StatusDot(d.status) },
         trailing = { Text(ago(d.createdAt), style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted) },
         divider = divider,
@@ -631,7 +644,7 @@ fun ActivityRow(e: ActivityEvent, divider: Boolean = true) {
     val nav = LocalNav.current
     ListRow(
         title = e.title,
-        subtitle = listOf(e.actor.name, ago(e.at)).filter { it.isNotBlank() }.joinToString(" · "),
+        tags = listOf(e.actor.name, ago(e.at)).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
         leading = { StatusDot(e.status) },
         divider = divider,
         onClick = e.serviceId?.let { id -> { nav.navigate(Routes.service(id)) } },
