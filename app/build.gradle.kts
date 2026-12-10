@@ -20,6 +20,9 @@ android {
             minorApiLevel = 1
         }
     }
+    // Reads the symbols out of the native libraries AndroidX brings. Pinned,
+    // and one of the versions GitHub's runners carry.
+    ndkVersion = "27.3.13750724"
 
     defaultConfig {
         // The Play Store id (decided 2026-12-05). It can't change after the first upload.
@@ -50,6 +53,11 @@ android {
             // Without it, with the debug key: a testing build that installs
             // over a debug build.
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+            // Puts the native libraries' symbol tables in the bundle, so Play
+            // can name the functions in a native crash.
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
         }
     }
 

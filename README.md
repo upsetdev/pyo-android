@@ -6,6 +6,8 @@ The Android app for [Pyo](https://pyo.dev). Kotlin and Jetpack Compose.
 
 - JDK 17
 - Android SDK with platform 37.1 and Build Tools 36.0.0
+- For a release bundle: NDK 27.3.13750724. It reads the symbols out of the
+  native libraries AndroidX brings. No native code is built.
 
 ## What the app does
 
