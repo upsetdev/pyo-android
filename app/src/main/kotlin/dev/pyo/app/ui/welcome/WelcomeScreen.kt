@@ -1,7 +1,6 @@
 package dev.pyo.app.ui.welcome
 
 import dev.pyo.app.ui.icons.Marks
-import dev.pyo.app.ui.icons.Ph
 import dev.pyo.app.ui.theme.PyoFonts
 import dev.pyo.app.ui.components.SecondaryButton
 import android.content.ClipData
@@ -73,7 +72,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The first page: Pyo Cloud or a self-hosted Pyo's address, both on one
- * screen. Then the code, which stays on screen until the person opens the
+ * centred screen, with no text to read beyond the title and the buttons. Then the code, which stays on screen until the person opens the
  * sign-in page from it, and the wait for their approval there.
  * [onCancel] is set when another account is already signed in.
  */
@@ -127,35 +126,26 @@ fun WelcomeScreen(onSignedIn: suspend (Account) -> Unit, onCancel: (() -> Unit)?
         return
     }
 
+    val go = {
+        val url = SignIn.normalize(address)
+        if (url == null) error = "Enter an address like pyo.example.com." else begin(url)
+    }
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (onCancel != null) TextButton(onClick = onCancel) { Text("Cancel", color = PyoColors.Muted) }
-        Spacer(Modifier.height(24.dp))
         Icon(Marks.Pyo, contentDescription = "Pyo", tint = PyoColors.Text, modifier = Modifier.size(44.dp))
         Spacer(Modifier.height(18.dp))
-        Text("Sign in to Pyo", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Sign in to see and manage your projects, services, databases and servers.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = PyoColors.Muted,
-        )
-        Spacer(Modifier.height(32.dp))
+        Text("Sign in to Pyo", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(28.dp))
 
-        Choice(
-            icon = { Icon(Ph.Cloud, null, tint = PyoColors.Text) },
-            title = "Pyo Cloud",
-            body = "Sign in at cloud.pyo.dev.",
+        Button(
+            onClick = { begin(CLOUD_URL) },
+            enabled = busy == null,
+            modifier = Modifier.fillMaxWidth().height(48.dp),
         ) {
-            Button(
-                onClick = { begin(CLOUD_URL) },
-                enabled = busy == null,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) {
-                if (busy == CLOUD_URL) Spinner() else Text("Continue with Pyo Cloud")
-            }
+            if (busy == CLOUD_URL) Spinner() else Text("Continue with Pyo Cloud")
         }
 
         Row(Modifier.fillMaxWidth().padding(vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -164,65 +154,41 @@ fun WelcomeScreen(onSignedIn: suspend (Account) -> Unit, onCancel: (() -> Unit)?
             HorizontalDivider(Modifier.weight(1f), color = PyoColors.Border)
         }
 
-        Choice(
-            icon = { Icon(Ph.HardDrives, null, tint = PyoColors.Text) },
-            title = "Self-hosted Pyo",
-            body = "Enter the address you open your Pyo dashboard at.",
+        // The label says what the field is for. It moves up when the field is
+        // tapped, and the example address shows in its place.
+        OutlinedTextField(
+            value = address,
+            onValueChange = { address = it; error = null },
+            label = { Text("Self-hosted Pyo address") },
+            placeholder = { Text("pyo.example.com", color = PyoColors.Faint) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
+            keyboardActions = KeyboardActions(onGo = { go() }),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = PyoColors.Border,
+                focusedBorderColor = PyoColors.Blue,
+                unfocusedLabelColor = PyoColors.Muted,
+                focusedLabelColor = PyoColors.Info,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(12.dp))
+        SecondaryButton(
+            onClick = go,
+            enabled = busy == null && address.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().height(48.dp),
         ) {
-            val go = {
-                val url = SignIn.normalize(address)
-                if (url == null) error = "Enter an address like pyo.example.com." else begin(url)
-            }
-            OutlinedTextField(
-                value = address,
-                onValueChange = { address = it; error = null },
-                placeholder = { Text("pyo.example.com", color = PyoColors.Faint) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
-                keyboardActions = KeyboardActions(onGo = { go() }),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = PyoColors.Border,
-                    focusedBorderColor = PyoColors.Blue,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(12.dp))
-            SecondaryButton(
-                onClick = go,
-                enabled = busy == null && address.isNotBlank(),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) {
-                if (busy != null && busy != CLOUD_URL) Spinner() else Text("Continue", color = PyoColors.Text)
-            }
+            if (busy != null && busy != CLOUD_URL) Spinner() else Text("Continue", color = PyoColors.Text)
         }
 
         if (error != null) {
             Spacer(Modifier.height(16.dp))
-            Text(error!!, color = PyoColors.Red, style = MaterialTheme.typography.bodyMedium)
+            Text(error!!, color = PyoColors.Red, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
-    }
-}
-
-@Composable
-private fun Choice(
-    icon: @Composable () -> Unit,
-    title: String,
-    body: String,
-    content: @Composable () -> Unit,
-) {
-    val shape = RoundedCornerShape(12.dp)
-    Column(
-        Modifier.fillMaxWidth().clip(shape).background(PyoColors.Card).padding(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            icon()
-            Spacer(Modifier.size(10.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium)
+        if (onCancel != null) {
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = onCancel) { Text("Cancel", color = PyoColors.Muted) }
         }
-        Spacer(Modifier.height(4.dp))
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = PyoColors.Muted)
-        Spacer(Modifier.height(14.dp))
-        content()
     }
 }
 
