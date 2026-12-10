@@ -613,7 +613,7 @@ private fun ImagesScreen() {
                     val live = img.versions.count { it.bool("live") == true }
                     ListRow(
                         title = img.repository,
-                        subtitle = listOfNotNull(
+                        tags = listOfNotNull(
                             when {
                                 img.built && img.pushed -> "Built and pushed"
                                 img.built -> "Built by Pyo"

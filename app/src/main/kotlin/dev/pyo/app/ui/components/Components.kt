@@ -364,9 +364,9 @@ fun Tag(text: String, tone: Tone = Tone.Neutral, modifier: Modifier = Modifier) 
 
 /** Facts as tags, under a row's title. They scroll sideways rather than wrap. */
 @Composable
-fun TagRow(tags: List<Pair<String, Tone>>) {
+fun TagRow(tags: List<Pair<String, Tone>>, modifier: Modifier = Modifier) {
     Row(
-        Modifier.horizontalScroll(rememberScrollState()),
+        modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         tags.forEach { (text, tone) -> Tag(text, tone) }

@@ -155,8 +155,7 @@ private fun ProjectsSection(token: String) {
             ListRow(
                 title = p.name,
                 tags = listOfNotNull(p.framework?.let { humanize(it) }, ago(p.updatedAt).takeIf { it.isNotBlank() }?.let { "Updated $it" })
-                    .filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null }
-                    .ifBlank { null },
+                    .filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                 chevron = true,
                 divider = i < projects.lastIndex,
                 onClick = { nav.navigate(VercelRoutes.project(p.id, p.name)) },

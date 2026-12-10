@@ -31,6 +31,7 @@ import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
 import dev.pyo.app.ui.components.ListRow
 import dev.pyo.app.ui.components.Tone
+import dev.pyo.app.ui.components.TagRow
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.Screen
 import dev.pyo.app.ui.components.Section
@@ -152,12 +153,10 @@ fun DomainsScreen(id: String) {
                 Section(d.hostname) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         StatusDot(d.status)
-                        Text(
+                        TagRow(
                             listOfNotNull(humanize(d.status), d.tls.takeIf { it.isNotBlank() }?.let { "TLS $it" }, d.error?.takeIf { it.isNotBlank() })
-                                .filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = PyoColors.Muted,
-                            modifier = Modifier.padding(start = 8.dp),
+                                .filter { it.isNotBlank() }.map { it to Tone.Neutral },
+                            Modifier.padding(start = 8.dp).weight(1f),
                         )
                     }
                     ListRow(
