@@ -26,6 +26,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import dev.pyo.app.data.PyoJson
 import dev.pyo.app.data.Session
+import dev.pyo.app.ui.components.PyoSelectField
 import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.PyoDialog
 import dev.pyo.app.ui.components.PyoGhostButton
@@ -236,19 +237,10 @@ private fun BackupSettingsDialog(
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SwitchRow("Scheduled backups", null, enabled) { enabled = it }
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Runs ${humanize(schedule).lowercase()}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    TextButton(onClick = { pickingSchedule = true }) { Text("Change") }
-                }
+                PyoSelectField("Runs ${humanize(schedule).lowercase()}", onClick = { pickingSchedule = true }, label = "Schedule")
                 DbField("Hour (UTC)", hour, { if (it.all(Char::isDigit)) hour = it }, numeric = true)
                 DbField("Keep", keep, { if (it.all(Char::isDigit)) keep = it }, numeric = true)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (s3) "S3-compatible bucket" else "Pyo's server", modifier = Modifier.weight(1f))
-                    TextButton(onClick = { pickingDestination = true }) { Text("Change") }
-                }
+                PyoSelectField(if (s3) "S3-compatible bucket" else "Pyo's server", onClick = { pickingDestination = true }, label = "Destination")
                 if (s3) {
                     DbField("S3 endpoint", endpoint, { endpoint = it }, placeholder = "https://s3.example.com")
                     DbField("Region", region, { region = it }, placeholder = "us-east-1")
@@ -326,10 +318,7 @@ private fun BackupDbDialog(
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SwitchRow("Back it up", null, enabled) { enabled = it }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(humanize(schedule), modifier = Modifier.weight(1f))
-                    TextButton(onClick = { pickingSchedule = true }) { Text("Change") }
-                }
+                PyoSelectField(humanize(schedule), onClick = { pickingSchedule = true }, label = "Schedule")
                 DbField("Hour (UTC)", hour, { if (it.all(Char::isDigit)) hour = it }, numeric = true)
                 DbField("Keep", keep, { if (it.all(Char::isDigit)) keep = it }, numeric = true)
             }
@@ -433,17 +422,12 @@ private fun AddVolumeDialog(
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (services.isEmpty()) Text("No service to attach it to yet.")
-                else Row(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Service", style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)
-                        val s = services.firstOrNull { it.id == serviceId }
-                        Text(listOfNotNull(s?.projectId?.let { projects[it] }, s?.name).joinToString(" / "))
-                    }
-                    TextButton(onClick = { picking = true }) { Text("Change") }
-                }
+                else PyoSelectField(
+                    value = services.firstOrNull { it.id == serviceId }
+                        ?.let { svc -> listOfNotNull(svc.projectId.let { projects[it] }, svc.name).joinToString(" / ") }.orEmpty(),
+                    onClick = { picking = true },
+                    label = "Service",
+                )
                 DbField("Name", name, { name = it.lowercase() })
                 DbField("Mount path", mountPath, { mountPath = it })
                 DbField("Size (GB)", size, { if (it.all(Char::isDigit)) size = it }, numeric = true)
@@ -857,14 +841,8 @@ private fun RegistryTokenDialog(onDismiss: () -> Unit, onCreate: (name: String, 
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DbField("Name", name, { name = it }, placeholder = "ci")
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Can ${scope.lowercase()}", modifier = Modifier.weight(1f))
-                    TextButton(onClick = { pickingScope = true }) { Text("Change") }
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (expiry == "never") "Never expires" else "Expires in $expiry days", modifier = Modifier.weight(1f))
-                    TextButton(onClick = { pickingExpiry = true }) { Text("Change") }
-                }
+                PyoSelectField("Can ${scope.lowercase()}", onClick = { pickingScope = true }, label = "Scope")
+                PyoSelectField(if (expiry == "never") "Never expires" else "Expires in $expiry days", onClick = { pickingExpiry = true }, label = "Expiry")
             }
         },
         confirmButton = {

@@ -23,6 +23,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import dev.pyo.app.data.Member
 import dev.pyo.app.data.Session
+import dev.pyo.app.ui.components.PyoSelectField
 import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.PyoDialog
 import dev.pyo.app.ui.components.PyoGhostButton
@@ -167,10 +168,7 @@ private fun InviteDialog(onDismiss: () -> Unit, onInvite: (email: String, role: 
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DbField("Email", email, { email = it })
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Role: ${humanize(role)}", modifier = Modifier.weight(1f))
-                    TextButton(onClick = { picking = true }) { Text("Change") }
-                }
+                PyoSelectField(humanize(role), onClick = { picking = true }, label = "Role")
             }
         },
         confirmButton = {
@@ -203,10 +201,7 @@ private fun RoleDialog(
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Field("Email", member.email.ifBlank { "None" }, divider = false)
-                if (canEdit) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Role: ${humanize(role)}", modifier = Modifier.weight(1f))
-                    TextButton(onClick = { picking = true }) { Text("Change") }
-                }
+                if (canEdit) PyoSelectField(humanize(role), onClick = { picking = true }, label = "Role")
                 if (!canEdit) Tag("This is you")
             }
         },

@@ -1,5 +1,6 @@
 package dev.pyo.app.ui.databases
 
+import dev.pyo.app.ui.components.PyoSelectField
 import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.PyoDialog
 import dev.pyo.app.ui.components.PyoGhostButton
@@ -215,16 +216,11 @@ private fun NewDatabaseScreen(engineArg: String) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DbField("Name", name, { name = it.lowercase() }, placeholder = if (engine == "valkey") "kv" else "main")
                     if (nameError != null) Text(nameError, style = MaterialTheme.typography.bodySmall, color = PyoColors.Red)
-                    Row(
-                        Modifier.fillMaxWidth().clickable { if (ready.isNotEmpty()) pickingCluster = true }.padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Cluster", style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)
-                            Text(snap.cluster(clusterId)?.name ?: "None connected", style = MaterialTheme.typography.bodyLarge)
-                        }
-                        Text("Change", color = PyoColors.Blue, style = MaterialTheme.typography.labelMedium)
-                    }
+                    PyoSelectField(
+                        value = snap.cluster(clusterId)?.name ?: "None connected",
+                        onClick = { if (ready.isNotEmpty()) pickingCluster = true },
+                        label = "Cluster",
+                    )
                 }
             }
         }
@@ -630,17 +626,12 @@ private fun ConnectDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (services.isEmpty()) Text("No other service of the team runs on this database's cluster.")
                 else {
-                    Row(
-                        Modifier.fillMaxWidth().clickable { picking = true }.padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Service", style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)
-                            val s = services.firstOrNull { it.id == serviceId }
-                            Text(listOfNotNull(s?.projectId?.let { projects[it] }, s?.name).joinToString(" / "))
-                        }
-                        Text("Change", color = PyoColors.Blue, style = MaterialTheme.typography.labelMedium)
-                    }
+                    PyoSelectField(
+                        value = services.firstOrNull { it.id == serviceId }
+                            ?.let { svc -> listOfNotNull(svc.projectId.let { projects[it] }, svc.name).joinToString(" / ") }.orEmpty(),
+                        onClick = { picking = true },
+                        label = "Service",
+                    )
                     DbField("Prefix", prefix, { prefix = it.uppercase() }, placeholder = prefixHint)
                 }
             }
@@ -1206,26 +1197,16 @@ private fun ImportScreen(engineArg: String) {
             Section("New database") {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DbField("Name", name, { name = it.lowercase(); check = null }, placeholder = "main")
-                    Row(
-                        Modifier.fillMaxWidth().clickable { if (ready.isNotEmpty()) pickingCluster = true }.padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Cluster", style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)
-                            Text(snap.cluster(clusterId)?.name ?: "None connected", style = MaterialTheme.typography.bodyLarge)
-                        }
-                        Text("Change", color = PyoColors.Blue, style = MaterialTheme.typography.labelMedium)
-                    }
-                    Row(
-                        Modifier.fillMaxWidth().clickable { pickingSize = true }.padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Size", style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)
-                            Text("${humanize(size)} · ${sizeDetail(size)}", style = MaterialTheme.typography.bodyLarge)
-                        }
-                        Text("Change", color = PyoColors.Blue, style = MaterialTheme.typography.labelMedium)
-                    }
+                    PyoSelectField(
+                        value = snap.cluster(clusterId)?.name ?: "None connected",
+                        onClick = { if (ready.isNotEmpty()) pickingCluster = true },
+                        label = "Cluster",
+                    )
+                    PyoSelectField(
+                        value = "${humanize(size)} · ${sizeDetail(size)}",
+                        onClick = { pickingSize = true },
+                        label = "Size",
+                    )
                 }
             }
         }

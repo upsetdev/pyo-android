@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import dev.pyo.app.data.Snapshot
 import dev.pyo.app.data.Session
 import dev.pyo.app.ui.Routes
+import dev.pyo.app.ui.components.PyoSelectField
 import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.PyoDialog
 import dev.pyo.app.ui.components.PyoGhostButton
@@ -556,10 +557,7 @@ private fun AddRuleDialog(onDismiss: () -> Unit, onAdd: (action: String, sources
         title = { Text("New rule") },
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(humanize(action), modifier = Modifier.weight(1f))
-                    TextButton(onClick = { picking = true }) { Text("Change") }
-                }
+                PyoSelectField(humanize(action), onClick = { picking = true }, label = "Action")
                 DbField("Addresses or countries", sources, { sources = it }, placeholder = "203.0.113.0/24, DE")
                 DbField("Note (optional)", note, { note = it })
                 Text(
