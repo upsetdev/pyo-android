@@ -24,6 +24,7 @@ import androidx.navigation.compose.composable
 import dev.pyo.app.data.PyoException
 import dev.pyo.app.data.VercelApi
 import dev.pyo.app.data.VercelStore
+import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.ListRow
 import dev.pyo.app.ui.components.Loading
@@ -116,7 +117,7 @@ private fun ConnectSection(store: VercelStore) {
             )
             DbField("Token", token, { token = it.trim(); error = null }, secret = true)
             error?.let { Notice(it) }
-            Button(
+            PyoButton(
                 onClick = {
                     busy = true
                     scope.launch {
@@ -166,7 +167,7 @@ private fun ProjectsSection(token: String) {
 @Composable
 private fun DisconnectButton(store: VercelStore) {
     val scope = rememberCoroutineScope()
-    Button(
+    PyoButton(
         onClick = { scope.launch { store.clear() } },
         modifier = Modifier.fillMaxWidth(),
     ) { Text("Disconnect Vercel") }

@@ -2,6 +2,8 @@ package dev.pyo.app.ui.welcome
 
 import dev.pyo.app.ui.icons.Marks
 import dev.pyo.app.ui.theme.PyoFonts
+import dev.pyo.app.ui.components.PyoButton
+import dev.pyo.app.ui.components.PyoGhostButton
 import dev.pyo.app.ui.components.PyoTextField
 import dev.pyo.app.ui.components.SecondaryButton
 import android.content.ClipData
@@ -28,14 +30,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -139,7 +139,7 @@ fun WelcomeScreen(onSignedIn: suspend (Account) -> Unit, onCancel: (() -> Unit)?
         Text("Sign in to Pyo", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(28.dp))
 
-        Button(
+        PyoButton(
             onClick = { begin(CLOUD_URL) },
             enabled = busy == null,
             modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -176,7 +176,7 @@ fun WelcomeScreen(onSignedIn: suspend (Account) -> Unit, onCancel: (() -> Unit)?
         }
         if (onCancel != null) {
             Spacer(Modifier.height(8.dp))
-            TextButton(onClick = onCancel) { Text("Cancel", color = PyoColors.Muted) }
+            PyoGhostButton(onClick = onCancel) { Text("Cancel") }
         }
     }
 }
@@ -231,14 +231,14 @@ private fun Waiting(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(PyoColors.Card).padding(vertical = 20.dp),
         )
         Spacer(Modifier.height(16.dp))
-        Button(
+        PyoButton(
             onClick = { copyCode(context, pending.code); onOpen() },
             modifier = Modifier.fillMaxWidth().height(48.dp),
         ) {
             Text("Copy code and open sign-in page")
         }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onCancel) { Text("Cancel", color = PyoColors.Muted) }
+        PyoGhostButton(onClick = onCancel) { Text("Cancel") }
     }
 }
 

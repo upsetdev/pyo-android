@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +22,7 @@ import dev.pyo.app.data.PyoException
 import dev.pyo.app.data.PyoJson
 import dev.pyo.app.data.VercelStore
 import dev.pyo.app.data.hostOf
+import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.ListRow
@@ -239,7 +239,7 @@ fun MoveToPyoScreen() {
                 }
             }
             item {
-                Button(
+                PyoButton(
                     onClick = { confirming = true },
                     enabled = admin && !busy,
                     modifier = Modifier.fillMaxWidth(),
@@ -288,7 +288,7 @@ fun MoveToPyoScreen() {
             }
         }
         item {
-            Button(
+            PyoButton(
                 onClick = {
                     withToken { token ->
                         val req = body {

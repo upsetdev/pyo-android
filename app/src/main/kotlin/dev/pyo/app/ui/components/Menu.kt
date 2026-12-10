@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,6 +81,7 @@ fun PyoMenuItem(
             .fillMaxWidth()
             .padding(horizontal = 4.dp)
             .clip(RoundedCornerShape(8.dp))
+            .background(if (current) PyoColors.Accent else Color.Transparent)
             .clickable(onClick = onClick)
             .heightIn(min = 40.dp)
             .padding(horizontal = 10.dp, vertical = 8.dp),

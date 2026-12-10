@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +26,9 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import dev.pyo.app.data.PyoJson
 import dev.pyo.app.data.Session
+import dev.pyo.app.ui.components.PyoButton
+import dev.pyo.app.ui.components.PyoDialog
+import dev.pyo.app.ui.components.PyoGhostButton
 import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
@@ -227,10 +229,10 @@ private fun BackupSettingsDialog(
     var pickingDestination by remember { mutableStateOf(false) }
     val s3 = destination == "s3"
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("Team backup settings") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SwitchRow("Scheduled backups", null, enabled) { enabled = it }
                 Row(
@@ -268,7 +270,7 @@ private fun BackupSettingsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            PyoButton(small = true, onClick = {
                 onSave(buildJsonObject {
                     put("teamId", team)
                     if (s3) put("destination", "s3")
@@ -285,8 +287,7 @@ private fun BackupSettingsDialog(
                 })
             }) { Text("Save") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
     if (pickingSchedule) ChoiceDialog(
         title = "Schedule",
@@ -318,10 +319,10 @@ private fun BackupDbDialog(
     var hour by remember { mutableStateOf(db.hour.toString()) }
     var keep by remember { mutableStateOf(db.keep.toString()) }
     var pickingSchedule by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text(db.name) },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SwitchRow("Back it up", null, enabled) { enabled = it }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -333,12 +334,11 @@ private fun BackupDbDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            PyoButton(small = true, onClick = {
                 onSave(enabled, schedule, hour.toIntOrNull() ?: 3, keep.toIntOrNull() ?: 14)
             }) { Text("Save") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
     if (pickingSchedule) ChoiceDialog(
         title = "Schedule",
@@ -426,10 +426,10 @@ private fun AddVolumeDialog(
     var mountPath by remember { mutableStateOf("/data") }
     var size by remember { mutableStateOf("10") }
     var picking by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("New volume") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (services.isEmpty()) Text("No service to attach it to yet.")
                 else Row(
@@ -449,7 +449,7 @@ private fun AddVolumeDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            PyoButton(small = true, 
                 onClick = {
                     onAdd(buildJsonObject {
                         put("id", Session.newId("vol"))
@@ -462,8 +462,7 @@ private fun AddVolumeDialog(
                 enabled = serviceId.isNotBlank() && name.isNotBlank() && mountPath.startsWith("/"),
             ) { Text("Create") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
     if (picking) ChoiceDialog(
         title = "Service",
@@ -591,20 +590,19 @@ private fun VolumeScreen(id: String) {
 private fun ResizeDialog(v: Volume, onDismiss: () -> Unit, onResize: (Int) -> Unit) {
     var size by remember { mutableStateOf((v.resizeTo ?: v.sizeGi).toString()) }
     val n = size.toIntOrNull()
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("Resize ${v.name}") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("It's ${v.sizeGi} GB now. Volumes only grow.")
                 DbField("Size (GB)", size, { if (it.all(Char::isDigit)) size = it }, numeric = true)
             }
         },
         confirmButton = {
-            TextButton(onClick = { if (n != null) onResize(n) }, enabled = n != null && n > v.sizeGi) { Text("Resize") }
+            PyoButton(small = true, onClick = { if (n != null) onResize(n) }, enabled = n != null && n > v.sizeGi) { Text("Resize") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -825,10 +823,10 @@ private fun RegistryLoginDialog(onDismiss: () -> Unit, onSave: (host: String, us
     var host by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("Private registry login") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DbField("Host", host, { host = it }, placeholder = "ghcr.io")
                 DbField("Username", username, { username = it })
@@ -836,13 +834,12 @@ private fun RegistryLoginDialog(onDismiss: () -> Unit, onSave: (host: String, us
             }
         },
         confirmButton = {
-            TextButton(
+            PyoButton(small = true, 
                 onClick = { onSave(host.trim(), username, password) },
                 enabled = host.isNotBlank() && username.isNotBlank() && password.isNotBlank(),
             ) { Text("Save") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -853,10 +850,10 @@ private fun RegistryTokenDialog(onDismiss: () -> Unit, onCreate: (name: String, 
     var expiry by remember { mutableStateOf("90") }
     var pickingScope by remember { mutableStateOf(false) }
     var pickingExpiry by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("New registry token") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DbField("Name", name, { name = it }, placeholder = "ci")
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -870,13 +867,12 @@ private fun RegistryTokenDialog(onDismiss: () -> Unit, onCreate: (name: String, 
             }
         },
         confirmButton = {
-            TextButton(
+            PyoButton(small = true, 
                 onClick = { onCreate(name.trim(), scope, expiry.toIntOrNull()) },
                 enabled = name.isNotBlank(),
             ) { Text("Create") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
     if (pickingScope) ChoiceDialog(
         title = "Token access",
@@ -896,10 +892,10 @@ private fun RegistryTokenDialog(onDismiss: () -> Unit, onCreate: (name: String, 
 
 @Composable
 private fun TokenDialog(token: String, username: String?, address: String?, path: String?, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("Your new token") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Copy it now. Pyo doesn't show it again.")
                 ValueRow("Token", token, divider = false)
@@ -908,7 +904,6 @@ private fun TokenDialog(token: String, username: String?, address: String?, path
                 path?.let { Field("Path", it, mono = true, divider = false) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
-        containerColor = PyoColors.CardRaised,
+        confirmButton = { PyoButton(small = true, onClick = onDismiss) { Text("Done") } },
     )
 }

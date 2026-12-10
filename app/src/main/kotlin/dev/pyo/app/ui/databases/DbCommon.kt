@@ -18,12 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +41,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.pyo.app.data.PyoException
 import dev.pyo.app.ui.Routes
+import dev.pyo.app.ui.components.PyoDialog
+import dev.pyo.app.ui.components.PyoGhostButton
 import dev.pyo.app.ui.components.ListRow
 import dev.pyo.app.ui.components.PyoTextField
 import dev.pyo.app.ui.components.LocalSession
@@ -181,10 +181,10 @@ fun ChoiceDialog(
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text(title) },
-        text = {
+        content = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 options.forEach { (value, label) ->
                     val on = value == selected
@@ -194,7 +194,7 @@ fun ChoiceDialog(
                         color = if (on) PyoColors.Text else PyoColors.Muted,
                         modifier = Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (on) PyoColors.CardRaised else Color.Transparent)
+                            .background(if (on) PyoColors.Accent else Color.Transparent)
                             .clickable { onPick(value) }
                             .padding(horizontal = 12.dp, vertical = 12.dp),
                     )
@@ -202,8 +202,7 @@ fun ChoiceDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
 }
 

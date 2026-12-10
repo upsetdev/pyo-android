@@ -1,5 +1,8 @@
 package dev.pyo.app.ui.databases
 
+import dev.pyo.app.ui.components.PyoButton
+import dev.pyo.app.ui.components.PyoDialog
+import dev.pyo.app.ui.components.PyoGhostButton
 import dev.pyo.app.ui.components.Stat
 import dev.pyo.app.ui.components.Footnote
 import dev.pyo.app.ui.components.mib
@@ -19,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -260,7 +262,7 @@ private fun NewDatabaseScreen(engineArg: String) {
             }
         }
         item {
-            Button(
+            PyoButton(
                 onClick = {
                     actions.run(
                         "createDatabase",
@@ -511,7 +513,7 @@ private fun ConnectScreen(id: String) {
             }
         }
         if (password == null) item {
-            Button(
+            PyoButton(
                 onClick = {
                     actions.call {
                         secret = op("revealDatabasePassword", buildJsonObject { put("id", d.id) })
@@ -620,10 +622,10 @@ private fun ConnectDialog(
     var serviceId by remember { mutableStateOf(services.firstOrNull()?.id.orEmpty()) }
     var prefix by remember { mutableStateOf("") }
     var picking by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("Connect a service") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (services.isEmpty()) Text("No other service of the team runs on this database's cluster.")
                 else {
@@ -643,10 +645,9 @@ private fun ConnectDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConnect(serviceId, prefix) }, enabled = serviceId.isNotBlank()) { Text("Connect") }
+            PyoButton(small = true, onClick = { onConnect(serviceId, prefix) }, enabled = serviceId.isNotBlank()) { Text("Connect") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
     if (picking) ChoiceDialog(
         title = "Service",
@@ -695,7 +696,7 @@ private fun BackupsScreen(id: String) {
             }
         }
         item {
-            Button(
+            PyoButton(
                 onClick = {
                     actions.run(
                         if (isKv && backupId != null) "updateDatabaseBackup" else "setDatabaseBackups",
@@ -807,10 +808,10 @@ private fun RestoreDialog(
 ) {
     var name by remember { mutableStateOf("${source.name}-restored") }
     var at by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("Restore ${source.name}") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Makes a new database with the same size and availability.")
                 DbField("New name", name, { name = it.lowercase() })
@@ -823,10 +824,9 @@ private fun RestoreDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onRestore(name, at) }, enabled = Regex("^[a-z0-9-]{1,40}$").matches(name)) { Text("Restore") }
+            PyoButton(small = true, onClick = { onRestore(name, at) }, enabled = Regex("^[a-z0-9-]{1,40}$").matches(name)) { Text("Restore") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -867,7 +867,7 @@ private fun ExtensionsScreen(id: String) {
             }
         }
         if (available.isNotEmpty()) item {
-            Button(
+            PyoButton(
                 onClick = {
                     actions.run("setDatabaseExtensions", buildJsonObject {
                         put("id", d.id)
@@ -1093,7 +1093,7 @@ private fun DatabaseSettingsScreen(id: String) {
             }
         }
         item {
-            Button(
+            PyoButton(
                 onClick = {
                     actions.run("updateDatabase", buildJsonObject {
                         put("id", d.id)
@@ -1239,7 +1239,7 @@ private fun ImportScreen(engineArg: String) {
                     enabled = url.isNotBlank() && clusterId.isNotBlank() && !actions.busy.value,
                     modifier = Modifier.weight(1f),
                 ) { Text("Check") }
-                Button(
+                PyoButton(
                     onClick = {
                         actions.call {
                             val res = api.post("/database-imports", body()) as? JsonObject

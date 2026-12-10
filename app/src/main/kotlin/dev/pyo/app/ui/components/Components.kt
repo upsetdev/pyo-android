@@ -3,6 +3,10 @@ package dev.pyo.app.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -96,7 +100,8 @@ fun Screen(
         )
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
+            // 108 leaves room for the floating bottom menu. Lists scroll under it.
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 108.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
             content = content,
         )
@@ -114,6 +119,7 @@ fun Section(
     action: String? = null,
     onAction: (() -> Unit)? = null,
     danger: Boolean = false,
+    count: Int? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -125,8 +131,9 @@ fun Section(
                 label.orEmpty(),
                 style = MaterialTheme.typography.labelMedium,
                 color = if (danger) PyoColors.Red else PyoColors.Muted,
-                modifier = Modifier.weight(1f),
             )
+            if (count != null) CountTag(count, Modifier.padding(start = 7.dp))
+            Spacer(Modifier.weight(1f))
             if (action != null && onAction != null) Text(
                 action,
                 style = MaterialTheme.typography.labelMedium,
@@ -163,6 +170,7 @@ fun ListRow(
     chevron: Boolean = false,
     divider: Boolean = true,
     danger: Boolean = false,
+    tags: List<Pair<String, Tone>>? = null,
     onClick: (() -> Unit)? = null,
 ) {
     Column {
@@ -189,7 +197,10 @@ fun ListRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!subtitle.isNullOrBlank()) Text(
+                if (tags != null) {
+                    Spacer(Modifier.height(4.dp))
+                    TagRow(tags)
+                } else if (!subtitle.isNullOrBlank()) Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = PyoColors.Muted,
@@ -290,14 +301,17 @@ fun SecondaryButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
+    // The dashboard's secondary button: the card's surface with the field's edge.
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier,
+        border = BorderStroke(1.dp, PyoColors.Input),
         colors = ButtonDefaults.buttonColors(
-            containerColor = PyoColors.Accent,
+            containerColor = PyoColors.Raised,
             contentColor = PyoColors.Text,
             disabledContainerColor = PyoColors.Accent.copy(alpha = 0.5f),
+            disabledBorderColor = PyoColors.Border,
             disabledContentColor = PyoColors.Faint,
         ),
         content = content,
@@ -347,6 +361,28 @@ fun Tag(text: String, tone: Tone = Tone.Neutral) {
         maxLines = 1,
         modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(bg).padding(horizontal = 8.dp, vertical = 3.dp),
     )
+}
+
+/** Facts as tags, under a row's title. They scroll sideways rather than wrap. */
+@Composable
+fun TagRow(tags: List<Pair<String, Tone>>) {
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        tags.forEach { (text, tone) -> Tag(text, tone) }
+    }
+}
+
+/** A count next to a heading, as the dashboard's tab counts read. */
+@Composable
+fun CountTag(count: Int, modifier: Modifier = Modifier) {
+    Box(
+        modifier.heightIn(min = 17.dp).widthIn(min = 17.dp).clip(RoundedCornerShape(5.dp)).background(PyoColors.Accent).padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("$count", style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = PyoColors.Muted, maxLines = 1)
+    }
 }
 
 /** Shown in place of a list that has nothing in it. */

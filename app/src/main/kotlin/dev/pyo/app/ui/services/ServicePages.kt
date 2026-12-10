@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import dev.pyo.app.data.Snapshot
 import dev.pyo.app.data.Session
 import dev.pyo.app.ui.Routes
+import dev.pyo.app.ui.components.PyoButton
+import dev.pyo.app.ui.components.PyoDialog
+import dev.pyo.app.ui.components.PyoGhostButton
 import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
@@ -269,10 +271,10 @@ private fun AddVolumeDialog(onDismiss: () -> Unit, onAdd: (name: String, mountPa
     var mountPath by remember { mutableStateOf("/data") }
     var size by remember { mutableStateOf("10") }
     val n = size.toIntOrNull() ?: 0
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("New volume") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DbField("Name", name, { name = it.lowercase() })
                 DbField("Mount path", mountPath, { mountPath = it }, placeholder = "/data")
@@ -280,13 +282,12 @@ private fun AddVolumeDialog(onDismiss: () -> Unit, onAdd: (name: String, mountPa
             }
         },
         confirmButton = {
-            TextButton(
+            PyoButton(small = true, 
                 onClick = { onAdd(name.trim(), mountPath.trim(), n) },
                 enabled = name.isNotBlank() && mountPath.startsWith("/") && n > 0,
             ) { Text("Add") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -338,7 +339,7 @@ fun AutoscaleScreen(id: String) {
                         style = MaterialTheme.typography.bodySmall,
                         color = PyoColors.Muted,
                     )
-                    Button(
+                    PyoButton(
                         onClick = {
                             actions.run("setAutoscale", buildJsonObject {
                                 put("id", s.id)
@@ -458,10 +459,10 @@ private fun AddCronDialog(onDismiss: () -> Unit, onAdd: (name: String, schedule:
     var name by remember { mutableStateOf("") }
     var schedule by remember { mutableStateOf("0 3 * * *") }
     var command by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("New cron job") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DbField("Name", name, { name = it.lowercase() }, placeholder = "cleanup")
                 DbField("Schedule (UTC)", schedule, { schedule = it }, placeholder = "0 3 * * *")
@@ -469,13 +470,12 @@ private fun AddCronDialog(onDismiss: () -> Unit, onAdd: (name: String, schedule:
             }
         },
         confirmButton = {
-            TextButton(
+            PyoButton(small = true, 
                 onClick = { onAdd(name.trim(), schedule.trim(), command.trim()) },
                 enabled = name.isNotBlank() && schedule.isNotBlank() && command.isNotBlank(),
             ) { Text("Add") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -550,10 +550,10 @@ private fun AddRuleDialog(onDismiss: () -> Unit, onAdd: (action: String, sources
     var note by remember { mutableStateOf("") }
     var picking by remember { mutableStateOf(false) }
     val list = sources.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("New rule") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(humanize(action), modifier = Modifier.weight(1f))
@@ -569,10 +569,9 @@ private fun AddRuleDialog(onDismiss: () -> Unit, onAdd: (action: String, sources
             }
         },
         confirmButton = {
-            TextButton(onClick = { onAdd(action, list, note.trim()) }) { Text("Add") }
+            PyoButton(small = true, onClick = { onAdd(action, list, note.trim()) }) { Text("Add") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
     if (picking) ChoiceDialog(
         title = "Action",
@@ -661,7 +660,7 @@ fun ProjectSettingsScreen(id: String) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DbField("Name", name, { name = it }, placeholder = "shop")
                     DbField("Description", description, { description = it })
-                    Button(
+                    PyoButton(
                         onClick = {
                             actions.run("updateProject", buildJsonObject {
                                 put("id", project.id)

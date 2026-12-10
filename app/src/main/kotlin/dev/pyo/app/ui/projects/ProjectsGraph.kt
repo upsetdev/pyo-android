@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import dev.pyo.app.ui.components.PyoButton
+import dev.pyo.app.ui.components.PyoDialog
+import dev.pyo.app.ui.components.PyoGhostButton
 import dev.pyo.app.ui.components.IconTile
 import dev.pyo.app.ui.components.Stat
 import dev.pyo.app.ui.services.TrafficSection
@@ -21,13 +24,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -220,7 +221,7 @@ private fun ServiceScreen(id: String) {
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = { confirm = "deploy" }, enabled = !actions.busy.value, modifier = Modifier.weight(1f)) {
+                    PyoButton(onClick = { confirm = "deploy" }, enabled = !actions.busy.value, modifier = Modifier.weight(1f)) {
                         Icon(Ph.Rocket, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Deploy")
                     }
                     SecondaryButton(onClick = { confirm = "restart" }, enabled = !actions.busy.value, modifier = Modifier.weight(1f)) { Text("Restart") }
@@ -349,19 +350,18 @@ private fun ActionButton(label: String, icon: ImageVector, enabled: Boolean, onC
 @Composable
 private fun ScaleDialog(name: String, current: Int, onDismiss: () -> Unit, onScale: (Int) -> Unit) {
     var n by remember { mutableIntStateOf(current.coerceAtLeast(1)) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("Scale $name") },
-        text = {
+        content = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
                 IconButton(onClick = { if (n > 1) n-- }) { Text("−", style = MaterialTheme.typography.titleLarge) }
                 Text(plural(n, "replica"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
                 IconButton(onClick = { n++ }) { Text("+", style = MaterialTheme.typography.titleLarge) }
             }
         },
-        confirmButton = { TextButton(onClick = { onScale(n) }, enabled = n != current) { Text("Scale") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        confirmButton = { PyoButton(small = true, onClick = { onScale(n) }, enabled = n != current) { Text("Scale") } },
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
 }
 

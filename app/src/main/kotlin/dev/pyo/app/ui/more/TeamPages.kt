@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +23,9 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import dev.pyo.app.data.Member
 import dev.pyo.app.data.Session
+import dev.pyo.app.ui.components.PyoButton
+import dev.pyo.app.ui.components.PyoDialog
+import dev.pyo.app.ui.components.PyoGhostButton
 import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
@@ -158,10 +160,10 @@ private fun InviteDialog(onDismiss: () -> Unit, onInvite: (email: String, role: 
     var role by remember { mutableStateOf("developer") }
     var picking by remember { mutableStateOf(false) }
     val valid = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$").matches(email.trim())
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text("Invite someone") },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DbField("Email", email, { email = it })
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -171,10 +173,9 @@ private fun InviteDialog(onDismiss: () -> Unit, onInvite: (email: String, role: 
             }
         },
         confirmButton = {
-            TextButton(onClick = { onInvite(email.trim(), role) }, enabled = valid) { Text("Invite") }
+            PyoButton(small = true, onClick = { onInvite(email.trim(), role) }, enabled = valid) { Text("Invite") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PyoColors.Muted) } },
-        containerColor = PyoColors.CardRaised,
+        dismissButton = { PyoGhostButton(small = true, onClick = onDismiss) { Text("Cancel") } },
     )
     if (picking) ChoiceDialog(
         title = "Role",
@@ -195,10 +196,10 @@ private fun RoleDialog(
 ) {
     var role by remember(member.id) { mutableStateOf(member.role) }
     var picking by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    PyoDialog(
+        onDismiss = onDismiss,
         title = { Text(member.name.ifBlank { member.email }) },
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Field("Email", member.email.ifBlank { "None" }, divider = false)
                 if (canEdit) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -209,17 +210,16 @@ private fun RoleDialog(
             }
         },
         confirmButton = {
-            if (canEdit && role != member.role) TextButton(onClick = { onRole(role) }) { Text("Save role") }
+            if (canEdit && role != member.role) PyoButton(small = true, onClick = { onRole(role) }) { Text("Save role") }
         },
         dismissButton = {
             Row {
-                if (canEdit) TextButton(onClick = onRemove) {
+                if (canEdit) PyoGhostButton(small = true, onClick = onRemove) {
                     Text(if (member.status == "active") "Remove" else "Revoke", color = PyoColors.Red)
                 }
-                TextButton(onClick = onDismiss) { Text("Close", color = PyoColors.Muted) }
+                PyoGhostButton(small = true, onClick = onDismiss) { Text("Close", color = PyoColors.Muted) }
             }
         },
-        containerColor = PyoColors.CardRaised,
     )
     if (picking) ChoiceDialog(
         title = "Role",
@@ -259,7 +259,7 @@ private fun TeamsScreen() {
             Section("This team") {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DbField("Name", name, { name = it })
-                    Button(
+                    PyoButton(
                         onClick = {
                             actions.run("updateTeam", buildJsonObject {
                                 put("id", current.id)
@@ -290,12 +290,12 @@ private fun TeamsScreen() {
 
     if (creating) {
         var newName by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { creating = false },
+        PyoDialog(
+            onDismiss = { creating = false },
             title = { Text("New team") },
-            text = { DbField("Name", newName, { newName = it }) },
+            content = { DbField("Name", newName, { newName = it }) },
             confirmButton = {
-                TextButton(
+                PyoButton(small = true, 
                     onClick = {
                         creating = false
                         actions.run("createTeam", buildJsonObject {
@@ -306,8 +306,7 @@ private fun TeamsScreen() {
                     enabled = newName.isNotBlank(),
                 ) { Text("Create") }
             },
-            dismissButton = { TextButton(onClick = { creating = false }) { Text("Cancel", color = PyoColors.Muted) } },
-            containerColor = PyoColors.CardRaised,
+            dismissButton = { PyoGhostButton(small = true, onClick = { creating = false }) { Text("Cancel") } },
         )
     }
     if (deleting && current != null) ConfirmDialog(

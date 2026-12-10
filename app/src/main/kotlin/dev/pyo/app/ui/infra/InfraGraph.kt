@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.navigation.compose.composable
 import dev.pyo.app.data.Cluster
 import dev.pyo.app.data.Server
 import dev.pyo.app.ui.Routes
+import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Code
 import dev.pyo.app.ui.components.Empty
@@ -257,7 +257,7 @@ private fun ServerScreen(id: String) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DbField("Location", location, { location = it }, placeholder = "US East")
                     DbField("Tags", tags, { tags = it }, placeholder = "gpu, eu")
-                    Button(
+                    PyoButton(
                         onClick = {
                             val list = tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }
                             actions.run("setServerTags", buildJsonObject {
@@ -338,7 +338,7 @@ private fun JoinScreen(id: String) {
             }
         }
         item {
-            Button(
+            PyoButton(
                 onClick = {
                     actions.call {
                         val res = op("joinServer", buildJsonObject {

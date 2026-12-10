@@ -1,7 +1,9 @@
 package dev.pyo.app.ui.theme
 
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -39,14 +41,16 @@ object PyoColors {
     /** Badges (--secondary). */
     val Secondary = Color(0xFF161616)
     /** Rows in a group (--divider). */
-    val Border = Color(0xFF282828)
+    val Border = Color(0xFF242424)
     /** Card edges on a canvas (--card-border). */
     val CardBorder = Color(0xFF333333)
     /** Dashed group outlines (--border-strong). */
     val BorderStrong = Color(0xFF424242)
     /** Text fields (--field, --input). */
     val Field = Color(0xFF0C0C0C)
-    val Input = Color(0xFF4A4A4A)
+    val Input = Color(0xFF383838)
+    /** A field's edge on hover (the dashboard's --input-hover). */
+    val InputHover = Color(0xFF525252)
     val Text = Color(0xFFF5F5F5)
     val Muted = Color(0xFFABABAB)
     val Faint = Color(0xFF6F6F6F)
@@ -94,8 +98,8 @@ private val PyoDark = darkColorScheme(
     surfaceVariant = PyoColors.Card,
     onSurfaceVariant = PyoColors.Muted,
     surfaceContainer = PyoColors.Card,
-    surfaceContainerHigh = PyoColors.CardRaised,
-    surfaceContainerHighest = PyoColors.CardRaised,
+    surfaceContainerHigh = PyoColors.Background,
+    surfaceContainerHighest = PyoColors.Background,
     surfaceContainerLow = PyoColors.Card,
     outline = PyoColors.Input,
     outlineVariant = PyoColors.Border,
@@ -122,7 +126,15 @@ private val PyoType = Typography(
 
 @Composable
 fun PyoTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = PyoDark, typography = PyoType) {
+    // Dialogs and menus take the dashboard's corners from here.
+    val shapes = Shapes(
+        extraSmall = RoundedCornerShape(4.dp),
+        small = RoundedCornerShape(8.dp),
+        medium = RoundedCornerShape(12.dp),
+        large = RoundedCornerShape(12.dp),
+        extraLarge = RoundedCornerShape(16.dp),
+    )
+    MaterialTheme(colorScheme = PyoDark, typography = PyoType, shapes = shapes) {
         // Text outside a Material surface reads light, not the default black.
         CompositionLocalProvider(LocalContentColor provides PyoColors.Text, content = content)
     }

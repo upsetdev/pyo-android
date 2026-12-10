@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -45,6 +44,7 @@ import androidx.navigation.compose.rememberNavController
 import dev.pyo.app.data.Accounts
 import dev.pyo.app.data.Reach
 import dev.pyo.app.data.Session
+import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.LocalSession
@@ -110,7 +110,7 @@ fun MainShell(session: Session, accounts: Accounts, onAddAccount: () -> Unit) {
                 when {
                     r is Reach.SignedOut -> Box(Modifier.fillMaxSize()) {
                         Empty("Your sign-in has ended", "The key for ${session.account.label} was revoked or expired.")
-                        Button(
+                        PyoButton(
                             onClick = { scope.launch { accounts.remove(session.account.id) } },
                             modifier = Modifier.padding(24.dp),
                         ) { Text("Sign in again") }

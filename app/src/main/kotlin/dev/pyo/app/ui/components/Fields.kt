@@ -29,7 +29,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.semantics.Role
+import dev.pyo.app.ui.icons.Ph
 import androidx.compose.ui.unit.dp
 import dev.pyo.app.ui.theme.PyoColors
 
@@ -110,5 +117,66 @@ fun PyoTextField(
                 }
             },
         )
+    }
+}
+
+/**
+ * The dashboard's select field (pyo dash/src/components/ui/Select.tsx): the
+ * same pill as [PyoTextField], with the chosen value and a caret. [open]
+ * draws the focused edge while its menu is up.
+ */
+@Composable
+fun PyoSelectField(
+    value: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    open: Boolean = false,
+    error: Boolean = false,
+) {
+    val edge = when {
+        error -> PyoColors.Red
+        open -> PyoColors.Blue
+        else -> PyoColors.Input
+    }
+    Column(modifier.fillMaxWidth()) {
+        if (label != null) Text(
+            label,
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+            color = PyoColors.Muted,
+            modifier = Modifier.padding(bottom = 6.dp),
+        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .drawBehind {
+                    if (open || error) {
+                        val w = 3.dp.toPx()
+                        drawRoundRect(
+                            color = (if (error) PyoColors.Red else PyoColors.Blue).copy(alpha = 0.2f),
+                            topLeft = Offset(-w, -w),
+                            size = Size(size.width + w * 2, size.height + w * 2),
+                            cornerRadius = CornerRadius((size.height + w * 2) / 2),
+                        )
+                    }
+                }
+                .clip(CircleShape)
+                .background(PyoColors.Field)
+                .border(1.dp, edge, CircleShape)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                value,
+                style = MaterialTheme.typography.bodyLarge,
+                color = PyoColors.Text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(Ph.CaretUpDown, contentDescription = "Choose", tint = PyoColors.Muted, modifier = Modifier.size(14.dp))
+        }
     }
 }
