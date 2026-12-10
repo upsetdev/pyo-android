@@ -311,7 +311,6 @@ fun SecondaryButton(
             containerColor = PyoColors.Raised,
             contentColor = PyoColors.Text,
             disabledContainerColor = PyoColors.Accent.copy(alpha = 0.5f),
-            disabledBorderColor = PyoColors.Border,
             disabledContentColor = PyoColors.Faint,
         ),
         content = content,

@@ -164,8 +164,6 @@ fun PyoSnackbarHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
             containerColor = Color(0xFF171717),
             contentColor = Color.White,
             shape = RoundedCornerShape(18.dp),
-            tonalElevation = 0.dp,
-            shadowElevation = 6.dp,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
@@ -230,7 +228,6 @@ fun PyoDialog(
         shape = RoundedCornerShape(16.dp),
         containerColor = PyoColors.Background,
         tonalElevation = 0.dp,
-        shadowElevation = 12.dp,
         title = {
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.titleSmall.copy(
