@@ -1013,13 +1013,13 @@ private fun AnalyticsScreen(id: String) {
                     a.members.forEachIndexed { i, m ->
                         ListRow(
                             title = m.name,
-                            subtitle = listOfNotNull(
+                            tags = listOfNotNull(
                                 humanize(m.role.ifBlank { m.component }),
                                 m.server.takeIf { it.isNotBlank() },
                                 m.cpu.latest()?.let { "CPU %.2f".format(it) },
                                 m.memoryMi.latest()?.let { mib(it) },
                                 m.lagSeconds.latest()?.let { "lag %.1fs".format(it) },
-                            ).joinToString(" · "),
+                            ).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                             leading = { StatusDot(if (m.cpu.latest() != null) "running" else "unknown") },
                             divider = i < a.members.lastIndex,
                         )

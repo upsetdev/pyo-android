@@ -1,5 +1,7 @@
 package dev.pyo.app.ui.projects
 
+import dev.pyo.app.ui.components.Tone
+import dev.pyo.app.ui.components.Tag
 import dev.pyo.app.ui.components.deployTitle
 import dev.pyo.app.ui.icons.Ph
 import dev.pyo.app.ui.theme.PyoFonts
@@ -308,11 +310,10 @@ fun LogsScreen(serviceId: String) {
             title = {
                 Column {
                     Text("Logs", style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        listOfNotNull(service?.name, if (live) "Live" else null).joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = PyoColors.Muted,
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        service?.name?.takeIf { it.isNotBlank() }?.let { Tag(it) }
+                        if (live) Tag("Live", Tone.Success)
+                    }
                 }
             },
             navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Ph.CaretLeft, "Back") } },

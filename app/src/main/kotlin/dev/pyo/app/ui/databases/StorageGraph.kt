@@ -33,6 +33,7 @@ import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
 import dev.pyo.app.ui.components.ListRow
+import dev.pyo.app.ui.components.Tone
 import dev.pyo.app.ui.components.Loading
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.LocalSession
@@ -129,11 +130,11 @@ private fun TeamBackupsScreen() {
                 dbs.forEachIndexed { i, b ->
                     ListRow(
                         title = b.name,
-                        subtitle = listOfNotNull(
+                        tags = listOfNotNull(
                             humanize(b.engine),
                             if (b.enabled) "${humanize(b.schedule)} at ${b.hour}:00 UTC" else "Off",
                             plural(b.keep, "kept"),
-                        ).joinToString(" · "),
+                        ).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         leading = { StatusDot(if (b.enabled) "running" else "stopped") },
                         chevron = admin,
                         divider = i < dbs.lastIndex,
@@ -149,12 +150,12 @@ private fun TeamBackupsScreen() {
                     val status = r.str("status") ?: if (r.bool("ok") == true) "succeeded" else "unknown"
                     ListRow(
                         title = r.str("label")?.takeIf { it.isNotBlank() } ?: humanize(r.str("kind") ?: "Backup"),
-                        subtitle = listOfNotNull(
+                        tags = listOfNotNull(
                             humanize(status),
                             r.long("createdAt")?.let { ago(it) },
                             r.long("addedBytes")?.let { bytes(it) },
                             r.str("error"),
-                        ).joinToString(" · "),
+                        ).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         leading = { StatusDot(status) },
                         divider = i < history.take(15).lastIndex,
                     )
@@ -379,12 +380,12 @@ private fun VolumesScreen() {
                     val service = snap.service(v.serviceId)
                     ListRow(
                         title = v.name,
-                        subtitle = listOfNotNull(
+                        tags = listOfNotNull(
                             "${v.sizeGi} GB",
                             v.usedGi?.let { "%.1f GB used".format(it) },
                             service?.name ?: (v.server ?: "Not attached"),
                             humanize(v.status),
-                        ).joinToString(" · "),
+                        ).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         leading = { StatusDot(v.status) },
                         trailing = { if (v.deleting) Tag("Deleting") },
                         chevron = true,
@@ -532,7 +533,7 @@ private fun VolumeScreen(id: String) {
                 list.forEachIndexed { i, s ->
                     ListRow(
                         title = dateTime(s.time),
-                        subtitle = listOfNotNull(dateTime(s.time), s.sizeBytes?.let { bytes(it) }).joinToString(" · "),
+                        tags = listOfNotNull(dateTime(s.time), s.sizeBytes?.let { bytes(it) }).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         icon = Ph.Archive,
                         trailing = { TextButton(onClick = { restoring = s }) { Text("Restore") } },
                         divider = i < list.lastIndex,
@@ -638,7 +639,7 @@ private fun ImagesScreen() {
                             plural(img.versions.size, "version"),
                             live.takeIf { it > 0 }?.let { "$it live" },
                             labels.takeIf { it.isNotEmpty() }?.joinToString(", "),
-                        ).joinToString(" · "),
+                        ).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         icon = Ph.Package,
                         divider = i < images.lastIndex,
                     )
@@ -696,11 +697,11 @@ private fun RegistryScreen() {
                     reg.repositories.forEachIndexed { i, r ->
                         ListRow(
                             title = r.repository,
-                            subtitle = listOfNotNull(
+                            tags = listOfNotNull(
                                 humanize(r.kind),
                                 plural(r.tags, "tag"),
                                 r.bytes?.let { bytes(it) },
-                            ).joinToString(" · "),
+                            ).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                             icon = Ph.HardDrives,
                             divider = i < reg.repositories.lastIndex,
                         )
@@ -718,11 +719,11 @@ private fun RegistryScreen() {
                     reg.tokens.forEach { t ->
                         ListRow(
                             title = t.name.ifBlank { "Unnamed token" },
-                            subtitle = listOfNotNull(
+                            tags = listOfNotNull(
                                 t.scope?.let(::humanize),
                                 t.expiresAt?.let { "Expires ${dateTime(it)}" } ?: "No expiry",
                                 "Made by ${t.createdBy.ifBlank { "someone" }}",
-                            ).joinToString(" · "),
+                            ).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                             icon = Ph.Key,
                             trailing = { TextButton(onClick = { revoking = t }) { Text("Revoke", color = PyoColors.Red) } },
                         )
@@ -741,7 +742,7 @@ private fun RegistryScreen() {
                 logins.forEach { l ->
                     ListRow(
                         title = l.host,
-                        subtitle = listOf(l.username, if (l.verified) "Verified" else "Not verified").joinToString(" · "),
+                        tags = listOf(l.username, if (l.verified) "Verified" else "Not verified").filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         icon = Ph.Link,
                         trailing = { TextButton(onClick = { removing = l }) { Text("Remove", color = PyoColors.Red) } },
                     )

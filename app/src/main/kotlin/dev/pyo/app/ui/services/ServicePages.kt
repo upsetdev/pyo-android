@@ -29,6 +29,7 @@ import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.Field
 import dev.pyo.app.ui.components.ListRow
+import dev.pyo.app.ui.components.Tone
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.Screen
 import dev.pyo.app.ui.components.Section
@@ -152,7 +153,7 @@ fun DomainsScreen(id: String) {
                         StatusDot(d.status)
                         Text(
                             listOfNotNull(humanize(d.status), d.tls.takeIf { it.isNotBlank() }?.let { "TLS $it" }, d.error?.takeIf { it.isNotBlank() })
-                                .joinToString(" · "),
+                                .filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                             style = MaterialTheme.typography.bodySmall,
                             color = PyoColors.Muted,
                             modifier = Modifier.padding(start = 8.dp),
@@ -219,11 +220,11 @@ fun ServiceVolumesScreen(id: String) {
                 volumes.forEachIndexed { i, v ->
                     ListRow(
                         title = v.name,
-                        subtitle = listOfNotNull(
+                        tags = listOfNotNull(
                             "${v.sizeGi} GB",
                             v.mountPath?.let { "at $it" },
                             humanize(v.status),
-                        ).joinToString(" · "),
+                        ).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         chevron = true,
                         divider = i < volumes.lastIndex || admin,
                         onClick = { nav.navigate(DatabaseRoutes.volume(v.id)) },
@@ -387,7 +388,7 @@ fun CronScreen(id: String) {
                     val paused = j.bool("paused") == true
                     ListRow(
                         title = j.str("name").orEmpty(),
-                        subtitle = listOfNotNull(j.str("schedule"), j.str("command"), if (paused) "Paused" else null).joinToString(" · "),
+                        tags = listOfNotNull(j.str("schedule"), j.str("command"), if (paused) "Paused" else null).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         trailing = { if (paused) Tag("Paused") },
                         divider = true,
                     )
@@ -500,10 +501,10 @@ fun FirewallScreen(id: String) {
                 rules.forEachIndexed { i, r ->
                     ListRow(
                         title = "${humanize(r.action)} ${if (r.operator == "notIn") "all except" else "from"} ${r.sources.ifEmpty { listOf("anyone") }.joinToString(", ")}",
-                        subtitle = listOfNotNull(
+                        tags = listOfNotNull(
                             r.requests?.let { "$it per ${r.per ?: "second"}" },
                             r.note.takeIf { it.isNotBlank() },
-                        ).joinToString(" · ").ifBlank { null },
+                        ).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         divider = i < rules.lastIndex || admin,
                     )
                     if (admin) ListRow(

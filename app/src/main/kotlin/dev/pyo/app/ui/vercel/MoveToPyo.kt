@@ -26,6 +26,7 @@ import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.ConfirmDialog
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.ListRow
+import dev.pyo.app.ui.components.Tone
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.LocalSession
 import dev.pyo.app.ui.components.Notice
@@ -210,8 +211,8 @@ fun MoveToPyoScreen() {
                         val res = r.results.firstOrNull { x -> x.key == it.key }
                         ListRow(
                             title = it.name,
-                            subtitle = listOfNotNull(humanize(it.kind), res?.let { x -> humanize(x.state) } ?: "Waiting", res?.message?.takeIf { m -> m.isNotBlank() })
-                                .joinToString(" · "),
+                            tags = listOfNotNull(humanize(it.kind), res?.let { x -> humanize(x.state) } ?: "Waiting", res?.message?.takeIf { m -> m.isNotBlank() })
+                                .filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                             leading = { StatusDot(res?.state?.let { s -> if (s == "failed") "failed" else if (s == "created" || s == "skipped") "running" else "pending" } ?: "pending") },
                             divider = i < r.items.lastIndex,
                         )
@@ -258,7 +259,7 @@ fun MoveToPyoScreen() {
                     list.forEachIndexed { i, x ->
                         ListRow(
                             title = x.name,
-                            subtitle = (listOf(x.detail) + x.warnings).joinToString(" · "),
+                            tags = (listOf(x.detail) + x.warnings).filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                             leading = {
                                 Checkbox(
                                     checked = x.can && x.key in picks,

@@ -398,7 +398,7 @@ private fun errorRate(v: Double): String = if (v <= 0) "0%" else "%.2f%%".format
 
 private data class AttentionItem(
     val title: String,
-    val subtitle: String,
+    val tags: List<Pair<String, Tone>>,
     val status: String,
     val at: Long?,
     val open: () -> Unit,
@@ -413,8 +413,10 @@ private fun Attention(snap: Snapshot, broken: List<Service>, failed: List<Deploy
             add(
                 AttentionItem(
                     title = s.name.ifBlank { "Service" },
-                    subtitle = listOf(humanize(s.status), snap.project(s.projectId)?.name.orEmpty())
-                        .filter { it.isNotBlank() }.joinToString(" · "),
+                    tags = listOfNotNull(
+                        humanize(s.status).takeIf { it.isNotBlank() }?.let { it to toneForStatus(s.status) },
+                        snap.project(s.projectId)?.name?.takeIf { it.isNotBlank() }?.let { it to Tone.Neutral },
+                    ),
                     status = s.status,
                     at = null,
                     open = { nav.navigate(Routes.service(s.id)) },
@@ -425,7 +427,7 @@ private fun Attention(snap: Snapshot, broken: List<Service>, failed: List<Deploy
             add(
                 AttentionItem(
                     title = snap.service(d.serviceId)?.name ?: "Deploy",
-                    subtitle = "Deploy failed · last version still live",
+                    tags = listOf("Deploy failed" to Tone.Danger, "Last version still live" to Tone.Neutral),
                     status = "failed",
                     at = d.createdAt,
                     open = { nav.navigate(Routes.deployment(d.id)) },
@@ -438,7 +440,7 @@ private fun Attention(snap: Snapshot, broken: List<Service>, failed: List<Deploy
             val at = item.at
             ListRow(
                 title = item.title,
-                subtitle = item.subtitle,
+                tags = item.tags.ifEmpty { null },
                 leading = { StatusDot(item.status) },
                 trailing = {
                     if (at != null) Text(ago(at), style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted)

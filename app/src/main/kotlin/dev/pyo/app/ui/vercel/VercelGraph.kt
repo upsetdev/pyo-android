@@ -27,6 +27,7 @@ import dev.pyo.app.data.VercelStore
 import dev.pyo.app.ui.components.PyoButton
 import dev.pyo.app.ui.components.Empty
 import dev.pyo.app.ui.components.ListRow
+import dev.pyo.app.ui.components.Tone
 import dev.pyo.app.ui.components.Loading
 import dev.pyo.app.ui.components.LocalNav
 import dev.pyo.app.ui.components.Notice
@@ -153,8 +154,8 @@ private fun ProjectsSection(token: String) {
         projects.forEachIndexed { i, p ->
             ListRow(
                 title = p.name,
-                subtitle = listOfNotNull(p.framework?.let { humanize(it) }, ago(p.updatedAt).takeIf { it.isNotBlank() }?.let { "Updated $it" })
-                    .joinToString(" · ")
+                tags = listOfNotNull(p.framework?.let { humanize(it) }, ago(p.updatedAt).takeIf { it.isNotBlank() }?.let { "Updated $it" })
+                    .filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null }
                     .ifBlank { null },
                 chevron = true,
                 divider = i < projects.lastIndex,
@@ -196,8 +197,8 @@ private fun VercelProjectScreen(id: String, name: String) {
                 list.forEachIndexed { i, d ->
                     ListRow(
                         title = d.title,
-                        subtitle = listOfNotNull(humanize(d.state), d.target?.let { humanize(it) }, ago(d.created).takeIf { it.isNotBlank() })
-                            .joinToString(" · "),
+                        tags = listOfNotNull(humanize(d.state), d.target?.let { humanize(it) }, ago(d.created).takeIf { it.isNotBlank() })
+                            .filter { it.isNotBlank() }.map { it to Tone.Neutral }.ifEmpty { null },
                         leading = { StatusDot(statusFor(d.state)) },
                         chevron = d.url != null,
                         divider = i < list.lastIndex,
