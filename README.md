@@ -51,10 +51,40 @@ The Gradle wrapper downloads Gradle 9.9.2 and checks its checksum.
 ./gradlew installDebug       # install on a connected phone or emulator
 ```
 
+## Release
+
+Google Play takes an app bundle signed with the upload key. Put the key file
+and a `keystore.properties` in the repo root. Git ignores both.
+
+```properties
+storeFile=upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+Raise `versionCode` in `app/build.gradle.kts` for every upload. Then:
+
+```sh
+./gradlew bundleRelease      # app/build/outputs/bundle/release/app-release.aab
+```
+
+Upload the bundle to the internal testing track first.
+
+Without `keystore.properties`, `assembleRelease` signs with the debug key for
+testing, and `bundleRelease` stops with an error.
+
 ## CI
 
 `.github/workflows/build.yml` builds the debug app on every push and pull
 request. Download it from the run's `pyo-debug-apk` artifact.
+
+A manual run (`gh workflow run build.yml --ref <branch>`) also builds the
+signed bundle, after the tests and the launch check pass. Download it from the
+run's `pyo-release-aab` artifact. It needs two repo secrets:
+
+- `UPLOAD_KEYSTORE`: the upload key file, base64 encoded
+- `UPLOAD_KEY_PASSWORD`: its password. The key alias is `upload`.
 
 ## API spec
 

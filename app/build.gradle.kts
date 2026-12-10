@@ -1,8 +1,15 @@
+import java.util.Properties
+
 // AGP 9 compiles Kotlin itself, so there's no separate Kotlin Android plugin.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+}
+
+// The Play upload key. keystore.properties and the key file stay out of git.
+val uploadKey = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->
+    Properties().apply { file.inputStream().use { load(it) } }
 }
 
 android {
@@ -23,14 +30,26 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = rootProject.file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // For testing builds only: signed with the debug key so it installs
-            // over a debug build. Play builds need their own upload key.
-            signingConfig = signingConfigs.getByName("debug")
+            // Signed with the upload key when keystore.properties is there.
+            // Without it, with the debug key: a testing build that installs
+            // over a debug build.
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -42,6 +61,14 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+// Play rejects a bundle signed with the debug key, so don't build one.
+val hasUploadKey = uploadKey != null
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    doFirst {
+        check(hasUploadKey) { "bundleRelease needs the upload key. Add keystore.properties (see README, Release)." }
     }
 }
 
