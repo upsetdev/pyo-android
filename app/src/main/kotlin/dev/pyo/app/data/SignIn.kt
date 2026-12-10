@@ -93,6 +93,16 @@ object SignIn {
         )
     }
 
+    /**
+     * Why a waiting sign-in ended, in words for the phone. Pyo's own messages
+     * tell the person to run `pyo login` again.
+     */
+    fun ended(status: Int, message: String): String = when (status) {
+        410 -> "This sign-in expired. Start again."
+        403 -> "This sign-in was refused in the browser."
+        else -> message.ifBlank { "This sign-in ended. Start again." }
+    }
+
     private fun deviceName(): String {
         val model = Build.MODEL.orEmpty().take(30)
         return if (model.isBlank()) "Android phone" else "$model (Android)"

@@ -11,8 +11,10 @@ The Android app for [Pyo](https://pyo.dev). Kotlin and Jetpack Compose.
 
 ## What the app does
 
-- Sign in to Pyo Cloud or a self-hosted Pyo with its URL. Keys are stored
-  encrypted with the Android Keystore. Several accounts can be signed in.
+- Sign in to Pyo Cloud or a self-hosted Pyo with its URL. The app shows a
+  code. You enter it on your Pyo's sign-in page in the browser, and the app
+  is signed in. Keys are stored encrypted with the Android Keystore. Several
+  accounts can be signed in.
 - Home: the team's status, deploys today, the last 24 hours of traffic as
   visitors, requests, errors and p95, anything that needs attention, and the
   projects as cards or a list.

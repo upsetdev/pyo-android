@@ -4,11 +4,14 @@ import dev.pyo.app.ui.icons.Marks
 import dev.pyo.app.ui.icons.Ph
 import dev.pyo.app.ui.theme.PyoFonts
 import dev.pyo.app.ui.components.SecondaryButton
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,16 +44,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.pyo.app.MainActivity
 import dev.pyo.app.data.Account
 import dev.pyo.app.data.CLOUD_URL
 import dev.pyo.app.data.PendingSignIn
@@ -59,24 +67,26 @@ import dev.pyo.app.data.Session
 import dev.pyo.app.data.SignIn
 import dev.pyo.app.data.SignInPoll
 import dev.pyo.app.data.Vault
-import dev.pyo.app.data.hostOf
 import dev.pyo.app.ui.theme.PyoColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
  * The first page: Pyo Cloud or a self-hosted Pyo's address, both on one
- * screen. Then the code to approve in the browser while the app waits.
+ * screen. Then the code, which stays on screen until the person opens the
+ * sign-in page from it, and the wait for their approval there.
  * [onCancel] is set when another account is already signed in.
  */
 @Composable
 fun WelcomeScreen(onSignedIn: suspend (Account) -> Unit, onCancel: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var address by remember { mutableStateOf("") }
+    var address by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf<String?>(null) }
-    var pending by remember { mutableStateOf<PendingSignIn?>(null) }
+    // Saved, so a rotation or the phone closing the app behind the browser
+    // doesn't lose a sign-in that is waiting for approval.
+    var pending by rememberSaveable(stateSaver = PendingSaver) { mutableStateOf<PendingSignIn?>(null) }
 
     fun begin(url: String) {
         error = null
@@ -84,9 +94,9 @@ fun WelcomeScreen(onSignedIn: suspend (Account) -> Unit, onCancel: (() -> Unit)?
         scope.launch {
             try {
                 SignIn.check(url)
-                val p = SignIn.start(url)
-                pending = p
-                openPage(context, p.page)
+                // The code comes first. The browser opens from its page, so the
+                // person has seen the code before the sign-in page covers it.
+                pending = SignIn.start(url)
             } catch (e: PyoException) {
                 error = e.message
             } finally {
@@ -109,6 +119,7 @@ fun WelcomeScreen(onSignedIn: suspend (Account) -> Unit, onCancel: (() -> Unit)?
                     email = done.email,
                     sealedKey = Vault.seal(done.token),
                 )
+                returnToApp(context)
                 onSignedIn(account)
             },
             onError = { pending = null; error = it },
@@ -215,7 +226,11 @@ private fun Choice(
     }
 }
 
-/** The code to type on the sign-in page, while the app polls for the key. */
+/**
+ * The code to enter on the sign-in page, while the app polls for the key.
+ * Nothing opens by itself: the button copies the code and opens the page.
+ * The page is a title, the code, that button and Cancel, with no text to read.
+ */
 @Composable
 private fun Waiting(
     pending: PendingSignIn,
@@ -224,6 +239,8 @@ private fun Waiting(
     onDone: suspend (SignInPoll.Done) -> Unit,
     onError: (String) -> Unit,
 ) {
+    val context = LocalContext.current
+    BackHandler(onBack = onCancel)
     LaunchedEffect(pending.id) {
         while (true) {
             delay(pending.interval * 1000)
@@ -234,41 +251,38 @@ private fun Waiting(
                 }
             } catch (e: PyoException) {
                 // A dropped connection is retried. Pyo's own refusals end the wait.
-                if (e.status in 400..499) { onError(e.message.orEmpty()); return@LaunchedEffect }
+                if (e.status in 400..499) { onError(SignIn.ended(e.status, e.message.orEmpty())); return@LaunchedEffect }
             }
         }
     }
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Approve this sign-in", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "On the page that opened for ${hostOf(pending.url)}, enter this code.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = PyoColors.Muted,
-        )
+        Text("Approve this sign-in", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(28.dp))
         Text(
             pending.code,
             fontFamily = PyoFonts.Mono,
-            fontSize = 36.sp,
-            letterSpacing = 6.sp,
-            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(PyoColors.Card)
-                .border(1.dp, PyoColors.Border, RoundedCornerShape(12.dp)).padding(horizontal = 24.dp, vertical = 14.dp),
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 4.sp,
+            // Without its own line height the code would sit in the 20 sp
+            // line of body text.
+            lineHeight = 40.sp,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(PyoColors.Card).padding(vertical = 20.dp),
         )
-        Spacer(Modifier.height(28.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = PyoColors.Muted)
-            Spacer(Modifier.size(8.dp))
-            Text("Waiting for approval. The code works for 10 minutes.", color = PyoColors.Muted, style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = { copyCode(context, pending.code); onOpen() },
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+        ) {
+            Text("Copy code and open sign-in page")
         }
-        Spacer(Modifier.height(28.dp))
-        Button(onClick = onOpen, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-            Text("Open the sign-in page again")
-        }
+        Spacer(Modifier.height(8.dp))
         TextButton(onClick = onCancel) { Text("Cancel", color = PyoColors.Muted) }
     }
 }
@@ -280,3 +294,38 @@ private fun Spinner() =
 private fun openPage(context: Context, url: String) {
     CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, Uri.parse(url))
 }
+
+private fun copyCode(context: Context, code: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText("Pyo sign-in code", code))
+}
+
+/**
+ * Closes the sign-in page the app opened, once the sign-in is approved. The
+ * page sits on top of the app in the same task, so opening the app's own
+ * screen again clears it away. When the person is already back, nothing changes.
+ */
+private fun returnToApp(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        )
+    }
+}
+
+/** A waiting sign-in as plain values, so it can be saved with the screen. */
+private val PendingSaver = listSaver<PendingSignIn?, Any>(
+    save = { p -> if (p == null) emptyList() else listOf(p.url, p.id, p.code, p.verifier, p.page, p.interval) },
+    restore = { v ->
+        if (v.size < 6) null
+        else PendingSignIn(
+            url = v[0] as String,
+            id = v[1] as String,
+            code = v[2] as String,
+            verifier = v[3] as String,
+            page = v[4] as String,
+            interval = v[5] as Long,
+        )
+    },
+)

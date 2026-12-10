@@ -20,6 +20,14 @@ class FormatTest {
     }
 
     @Test
+    fun endedSignInsReadForThePhone() {
+        assertEquals("This sign-in expired. Start again.", SignIn.ended(410, "This sign-in expired. Run pyo login again."))
+        assertEquals("This sign-in was refused in the browser.", SignIn.ended(403, "This sign-in was refused in the browser. Run pyo login again."))
+        assertEquals("Too many sign-ins. Wait a minute.", SignIn.ended(429, "Too many sign-ins. Wait a minute."))
+        assertEquals("This sign-in ended. Start again.", SignIn.ended(400, ""))
+    }
+
+    @Test
     fun clusterVersionsDropTheBuildSuffix() {
         assertEquals("v1.36.5", k3sVersion("v1.36.5+k3s1"))
         assertEquals("v1.36.5", k3sVersion("v1.36.5"))
