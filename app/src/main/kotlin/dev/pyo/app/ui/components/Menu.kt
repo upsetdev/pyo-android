@@ -54,13 +54,18 @@ fun PyoMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composable Colum
 
 /** A small muted heading over a group of rows, like "Teams". */
 @Composable
-fun PyoMenuLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelSmall,
-        color = PyoColors.Muted,
-        modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 6.dp),
-    )
+fun PyoMenuLabel(text: String, trailing: String? = null) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, style = MaterialTheme.typography.labelSmall, color = PyoColors.Muted, modifier = Modifier.weight(1f))
+        if (trailing != null) Text(
+            trailing,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
+            color = PyoColors.Muted,
+        )
+    }
 }
 
 /**

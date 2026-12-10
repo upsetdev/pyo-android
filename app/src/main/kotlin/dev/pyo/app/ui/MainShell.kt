@@ -3,22 +3,35 @@ package dev.pyo.app.ui
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import dev.pyo.app.ui.components.PyoSnackbarHost
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.font.FontWeight
 import dev.pyo.app.ui.icons.Marks
 import dev.pyo.app.ui.icons.Ph
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +41,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -101,8 +115,7 @@ fun MainShell(session: Session, accounts: Accounts, onAddAccount: () -> Unit) {
     ) {
         Scaffold(
             containerColor = PyoColors.Background,
-            snackbarHost = { SnackbarHost(snackbar) },
-            bottomBar = { BottomMenu(nav, tab) { tab = it } },
+            snackbarHost = { PyoSnackbarHost(snackbar, Modifier.padding(bottom = 88.dp)) },
             contentWindowInsets = WindowInsets(0),
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
@@ -139,6 +152,16 @@ fun MainShell(session: Session, accounts: Accounts, onAddAccount: () -> Unit) {
                             infraGraph()
                             moreGraph(accounts = accounts, onAddAccount = onAddAccount)
                         }
+                        // The page runs under the floating menu, fading out under it.
+                        Box(
+                            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(128.dp)
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, PyoColors.Background))),
+                        )
+                        BottomMenu(
+                            nav, tab,
+                            onSelect = { tab = it },
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
                         LaunchedEffect(Unit) {
                             OpenRequests.deployment.collect { id ->
                                 if (id != null) {
@@ -155,48 +178,67 @@ fun MainShell(session: Session, accounts: Accounts, onAddAccount: () -> Unit) {
 }
 
 /**
- * The bottom menu. A screen opened from a tab stays in that tab's stack,
- * so a service opened from Home keeps Home selected. Tapping the open tab
- * goes back to its first screen.
+ * The bottom menu: a floating bar, as the dashboard's sidebar marks the open
+ * page with a soft fill. A screen opened from a tab stays in that tab's
+ * stack, so a service opened from Home keeps Home selected. Tapping the
+ * open tab goes back to its first screen.
  */
 @Composable
-private fun BottomMenu(nav: androidx.navigation.NavHostController, current: Tab, onSelect: (Tab) -> Unit) {
-    Column {
-    HorizontalDivider(color = PyoColors.ShellBorder, thickness = 1.dp)
-    NavigationBar(containerColor = PyoColors.Sidebar, tonalElevation = 0.dp) {
+private fun BottomMenu(
+    nav: androidx.navigation.NavHostController,
+    current: Tab,
+    onSelect: (Tab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(31.dp)
+    Row(
+        modifier
+            .padding(horizontal = 14.dp)
+            .navigationBarsPadding()
+            .padding(bottom = 6.dp)
+            .fillMaxWidth()
+            .height(62.dp)
+            .shadow(elevation = 12.dp, shape = shape, clip = false)
+            .clip(shape)
+            .background(PyoColors.Raised.copy(alpha = 0.96f))
+            .border(1.dp, PyoColors.CardBorder, shape)
+            .padding(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Tab.entries.forEach { tab ->
             val selected = tab == current
-            NavigationBarItem(
-                selected = selected,
-                onClick = {
-                    if (selected) {
-                        nav.popBackStack(tab.route, inclusive = false)
-                    } else {
-                        onSelect(tab)
-                        nav.navigate(tab.route) {
-                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+            val tint = if (selected) PyoColors.Text else PyoColors.Text.copy(alpha = 0.5f)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(if (selected) Color.White.copy(alpha = 0.09f) else Color.Transparent)
+                    .clickable(role = Role.Tab) {
+                        if (selected) {
+                            nav.popBackStack(tab.route, inclusive = false)
+                        } else {
+                            onSelect(tab)
+                            nav.navigate(tab.route) {
+                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
-                    }
-                },
-                icon = { Icon(if (selected) tab.openIcon() else tab.icon(), contentDescription = null, modifier = Modifier.size(22.dp)) },
-                label = {
-                    Text(
-                        tab.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = PyoColors.Text,
-                    selectedTextColor = PyoColors.Text,
-                    indicatorColor = PyoColors.Accent,
-                    unselectedIconColor = PyoColors.Muted,
-                    unselectedTextColor = PyoColors.Muted,
-                ),
-            )
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(if (selected) tab.openIcon() else tab.icon(), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    tab.label,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
+                    color = tint,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                )
+            }
         }
-    }
     }
 }
