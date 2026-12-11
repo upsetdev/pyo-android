@@ -347,7 +347,8 @@ enum class Tone { Neutral, Success, Warning, Danger, Info }
 @Composable
 fun Tag(text: String, tone: Tone = Tone.Neutral, modifier: Modifier = Modifier) {
     val (bg, fg) = when (tone) {
-        Tone.Neutral -> PyoColors.Secondary to PyoColors.Muted
+        // The accent fill, a step above a card, so a tag shows on one.
+        Tone.Neutral -> PyoColors.Accent to PyoColors.Muted
         Tone.Success -> PyoColors.Green.copy(alpha = 0.12f) to PyoColors.Green
         Tone.Warning -> PyoColors.Amber.copy(alpha = 0.12f) to PyoColors.Amber
         Tone.Danger -> PyoColors.Red.copy(alpha = 0.12f) to PyoColors.Red
