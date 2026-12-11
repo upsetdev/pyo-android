@@ -345,7 +345,7 @@ enum class Tone { Neutral, Success, Warning, Danger, Info }
 
 /** A small rounded badge, like "Live" or "5 servers". */
 @Composable
-fun Tag(text: String, tone: Tone = Tone.Neutral, modifier: Modifier = Modifier) {
+fun Tag(text: String, tone: Tone = Tone.Neutral, modifier: Modifier = Modifier, mono: Boolean = false) {
     val (bg, fg) = when (tone) {
         // The accent fill, a step above a card, so a tag shows on one.
         Tone.Neutral -> PyoColors.Accent to PyoColors.Muted
@@ -357,6 +357,7 @@ fun Tag(text: String, tone: Tone = Tone.Neutral, modifier: Modifier = Modifier) 
     Text(
         text,
         style = MaterialTheme.typography.labelSmall,
+        fontFamily = if (mono) PyoFonts.Mono else null,
         color = fg,
         maxLines = 1,
         modifier = modifier.clip(RoundedCornerShape(6.dp)).background(bg).padding(horizontal = 8.dp, vertical = 3.dp),
