@@ -90,7 +90,7 @@ private fun TeamBackupsScreen() {
         item {
             Section("This team's backups") {
                 Field("Destination", when (settings?.str("destination")) {
-                    "s3" -> settings?.str("bucket")?.takeIf { it.isNotBlank() }?.let { "S3 · $it" } ?: "S3 bucket"
+                    "s3" -> settings?.str("bucket")?.takeIf { it.isNotBlank() }?.let { "S3: $it" } ?: "S3 bucket"
                     null -> if (settings != null) "Pyo's server" else "Not set up"
                     else -> "Pyo's server"
                 })

@@ -256,7 +256,7 @@ private fun RegionFlow(
                 bad = !sv.ready,
                 role = if (sv.publicTraffic) "Entry server" else "Private entry",
                 region = r.name.takeIf { it.isNotBlank() && !multi },
-                name = sv.name + if (!sv.ready) " · offline" else "",
+                name = sv.name + if (!sv.ready) " (offline)" else "",
                 lines = listOfNotNull(sv.ipv4, sv.ipv6).ifEmpty { sv.ips.take(2) },
                 onClick = id?.let { { nav.navigate(InfraRoutes.server(it)) } },
             )
@@ -375,7 +375,7 @@ private fun ReplicaGroup(replicas: List<TrafficReplica>, healthy: Int, address: 
                 small = true,
                 bad = !x.ready,
                 name = "Replica ${firstIndex + i + 1}",
-                lines = listOf(if (x.server.isNotBlank()) "$address · on ${x.server}" else address),
+                lines = listOf(if (x.server.isNotBlank()) "$address on ${x.server}" else address),
                 dot = if (x.ready) PyoColors.Green else PyoColors.Red,
             )
         }

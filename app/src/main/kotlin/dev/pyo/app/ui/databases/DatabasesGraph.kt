@@ -312,7 +312,7 @@ private fun NewDatabaseScreen(engineArg: String) {
     )
     if (pickingSize) ChoiceDialog(
         title = "Size",
-        options = sizesFor(engine).map { it.first to "${it.second} · ${sizeDetail(it.first)}" },
+        options = sizesFor(engine).map { it.first to "${it.second}: ${sizeDetail(it.first)}" },
         selected = size,
         onPick = { size = it; pickingSize = false },
         onDismiss = { pickingSize = false },
@@ -327,10 +327,10 @@ private fun NewDatabaseScreen(engineArg: String) {
 }
 
 private fun sizeDetail(size: String): String = when (size) {
-    "small" -> "0.25 vCPU · 512 MiB · 5 GiB"
-    "medium" -> "0.5 vCPU · 1 GiB · 10 GiB"
-    "large" -> "1 vCPU · 2 GiB · 20 GiB"
-    "xlarge" -> "2 vCPU · 4 GiB · 50 GiB"
+    "small" -> "0.25 vCPU, 512 MiB, 5 GiB"
+    "medium" -> "0.5 vCPU, 1 GiB, 10 GiB"
+    "large" -> "1 vCPU, 2 GiB, 20 GiB"
+    "xlarge" -> "2 vCPU, 4 GiB, 50 GiB"
     else -> humanize(size)
 }
 
@@ -383,7 +383,7 @@ private fun DatabaseScreen(id: String) {
         item {
             Section("Overview") {
                 Field("Status", humanize(d.phase))
-                Field("Size", "${humanize(d.size)} · ${d.cpu} · ${d.memory}")
+                Field("Size", "${humanize(d.size)} (${d.cpu} CPU, ${d.memory})")
                 Field("Storage", "${d.storageGi} GB")
                 Field("Instances", if (d.instances > 1) plural(d.instances, "instance") else "Single server")
                 val rr = d.readReplicas
@@ -1117,7 +1117,7 @@ private fun DatabaseSettingsScreen(id: String) {
 
     if (pickingSize) ChoiceDialog(
         title = "Size",
-        options = sizesFor(d.engine).map { it.first to "${it.second} · ${sizeDetail(it.first)}" },
+        options = sizesFor(d.engine).map { it.first to "${it.second}: ${sizeDetail(it.first)}" },
         selected = size,
         onPick = { size = it; pickingSize = false },
         onDismiss = { pickingSize = false },
@@ -1203,7 +1203,7 @@ private fun ImportScreen(engineArg: String) {
                         label = "Cluster",
                     )
                     PyoSelectField(
-                        value = "${humanize(size)} · ${sizeDetail(size)}",
+                        value = "${humanize(size)}: ${sizeDetail(size)}",
                         onClick = { pickingSize = true },
                         label = "Size",
                     )
@@ -1254,7 +1254,7 @@ private fun ImportScreen(engineArg: String) {
     )
     if (pickingSize) ChoiceDialog(
         title = "Size",
-        options = sizesFor(engine).map { it.first to "${it.second} · ${sizeDetail(it.first)}" },
+        options = sizesFor(engine).map { it.first to "${it.second}: ${sizeDetail(it.first)}" },
         selected = size,
         onPick = { size = it; pickingSize = false; check = null },
         onDismiss = { pickingSize = false },
@@ -1270,9 +1270,9 @@ private fun describeCheck(el: kotlinx.serialization.json.JsonElement): String {
     val turnedOn = (exts?.get("turnedOn") as? kotlinx.serialization.json.JsonArray)?.size ?: 0
     return buildString {
         append("Ready to import")
-        if (version != null) append(" · source $version")
-        if (size != null) append(" · ${bytes(size)}")
-        if (turnedOn > 0) append(" · turns on $turnedOn ${if (turnedOn == 1) "extension" else "extensions"}")
+        if (version != null) append(", source $version")
+        if (size != null) append(", ${bytes(size)}")
+        if (turnedOn > 0) append(", turns on $turnedOn ${if (turnedOn == 1) "extension" else "extensions"}")
     }
 }
 

@@ -562,7 +562,10 @@ private fun ProjectListRow(snap: Snapshot, p: Project, divider: Boolean, onClick
     val whenText = latest?.let { ago(it.createdAt) } ?: ago(p.updatedAt)
     ListRow(
         title = p.name,
-        subtitle = "${if (bad > 0) "$bad failed" else "All running"} · ${plural(services.size, "service")}",
+        tags = listOf(
+            (if (bad > 0) "$bad failed" else "All running") to (if (bad > 0) Tone.Danger else Tone.Neutral),
+            plural(services.size, "service") to Tone.Neutral,
+        ),
         leading = { ProjectMark(services, 32) },
         trailing = if (whenText.isEmpty()) null else ({ Text(whenText, style = MaterialTheme.typography.bodySmall, color = PyoColors.Muted) }),
         chevron = true,

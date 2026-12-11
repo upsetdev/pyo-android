@@ -113,7 +113,7 @@ fun VariablesScreen(id: String) {
                     else v.str("value").orEmpty()
                     ListRow(
                         title = key,
-                        subtitle = if (secret) "Secret · $value" else value,
+                        subtitle = if (secret) "Secret: $value" else value,
                         mono = true,
                         trailing = {
                             if (secret && admin && shown[envId] == null && v.bool("hasValue") == true) TextButton(onClick = {

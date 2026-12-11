@@ -121,9 +121,9 @@ fun ImportProject.picks(): List<Pick> =
         Pick(s.key, s.sourceName, if (s.existingProjectId != null) "Imported before" else "Compose stack", s.importable && s.existingProjectId == null, s.warnings)
     } + databases.map { d ->
         val what = when (d.action) {
-            "import" -> "${humanize(d.engine)} · data copied"
-            "create" -> "${humanize(d.engine)} · made empty"
-            else -> "${humanize(d.engine)} · not imported"
+            "import" -> "${humanize(d.engine)}, data copied"
+            "create" -> "${humanize(d.engine)}, made empty"
+            else -> "${humanize(d.engine)}, not imported"
         }
         Pick(d.key, d.sourceName, if (d.existingId != null) "Imported before" else what, d.action != "manual" && d.existingId == null, d.warnings)
     }
@@ -253,7 +253,7 @@ fun MoveToPyoScreen() {
         if (p.projects.isEmpty()) item { Empty("Nothing to import", "This Vercel token sees no projects.") }
         p.projects.forEach { proj ->
             item {
-                Section(proj.name + if (proj.existingProjectId != null) " · imported before" else "") {
+                Section(proj.name + if (proj.existingProjectId != null) " (imported before)" else "") {
                     val list = proj.picks()
                     if (list.isEmpty()) Empty("Nothing in this project to import")
                     list.forEachIndexed { i, x ->
